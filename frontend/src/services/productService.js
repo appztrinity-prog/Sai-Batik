@@ -20,12 +20,32 @@ const extractApiError = (error, fallback = 'Request failed') => {
 const toApiPayload = (data) => {
   const productType = mapProductType(data.productType || data.type || data.productCatalogType);
   const featured = Boolean(data.showOnHomepage ?? data.featuredProduct ?? data.isFeatured ?? data.featured);
+  const colors = Array.isArray(data.colors)
+    ? data.colors
+        .filter((c) => c && (c.colorName?.trim() || c.imageUrl?.trim()))
+        .map((c) => ({
+          colorName: String(c.colorName || '').trim(),
+          imageUrl: String(c.imageUrl || '').trim(),
+        }))
+    : [];
+  const primaryImage = String(data.imageUrl || data.image || colors[0]?.imageUrl || '').trim();
+  const sizeVal = String(data.size ?? data.weightUnit ?? data.weightUnitSize ?? data.weight ?? '').trim();
+  const descVal = String(data.description ?? data.shortDescription ?? '').trim();
+
+  const hasPrice =
+    data.price !== undefined && data.price !== null && String(data.price).trim() !== '';
+
   const payload = {
     productType,
     productName: data.productName || data.name,
     categoryId: data.categoryId || data.category || data.categoryName,
-    price: Number(data.price),
-    imageUrl: data.imageUrl || data.image,
+    price: hasPrice ? Number(data.price) : null,
+    size: sizeVal,
+    weightUnit: sizeVal,
+    colors,
+    shortDescription: descVal,
+    description: descVal,
+    imageUrl: primaryImage,
     showOnHomepage: featured,
     featuredProduct: featured,
     status: data.status || 'active',
@@ -35,10 +55,8 @@ const toApiPayload = (data) => {
     payload.stockStatus =
       data.stockStatus ||
       (data.stock > 0 || data.stock === 'in_stock' ? 'in_stock' : 'out_of_stock');
-    payload.weightUnit = data.weightUnit || data.weightUnitSize || data.weight || '';
   } else {
     payload.menuDisplayTiming = data.menuDisplayTiming || data.displayTime || '';
-    payload.description = data.description || data.shortDescription || '';
   }
 
   return payload;
@@ -58,10 +76,29 @@ const toUpdatePayload = (data) => {
     payload.categoryId = data.categoryId || data.category || data.categoryName;
   }
   if (data.price !== undefined) {
-    payload.price = Number(data.price);
+    const hasPrice = data.price !== null && String(data.price).trim() !== '';
+    payload.price = hasPrice ? Number(data.price) : null;
+  }
+  if (Array.isArray(data.colors)) {
+    payload.colors = data.colors
+      .filter((c) => c && (c.colorName?.trim() || c.imageUrl?.trim()))
+      .map((c) => ({
+        colorName: String(c.colorName || '').trim(),
+        imageUrl: String(c.imageUrl || '').trim(),
+      }));
   }
   if (data.imageUrl !== undefined || data.image !== undefined) {
-    payload.imageUrl = data.imageUrl || data.image;
+    payload.imageUrl = data.imageUrl || data.image || payload.colors?.[0]?.imageUrl || '';
+  }
+  if (data.size !== undefined || data.weightUnit !== undefined || data.weight !== undefined) {
+    const sizeVal = String(data.size ?? data.weightUnit ?? data.weight ?? '').trim();
+    payload.size = sizeVal;
+    payload.weightUnit = sizeVal;
+  }
+  if (data.description !== undefined || data.shortDescription !== undefined) {
+    const descVal = String(data.description ?? data.shortDescription ?? '').trim();
+    payload.description = descVal;
+    payload.shortDescription = descVal;
   }
   if (
     data.showOnHomepage !== undefined ||

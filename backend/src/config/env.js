@@ -1,10 +1,10 @@
 import './loadEnv.js';
 
 import {
-  getMissingSmtpVars,
-  isSmtpConfigured,
-  logSmtpEnvironment,
-} from './smtp.js';
+  getMissingEmailVars,
+  isEmailConfigured,
+  logEmailEnvironment,
+} from './brevo.js';
 import { BACKEND_ENV_PATH } from './loadEnv.js';
 
 const maskValue = (value) => {
@@ -17,15 +17,15 @@ export const logStartupEnvironment = () => {
   console.log(`[Env] .env path=${BACKEND_ENV_PATH}`);
   console.log(`[Env] NODE_ENV=${process.env.NODE_ENV || 'development'}`);
   console.log(`[Env] PORT=${process.env.PORT || '(not set, default 5000)'}`);
-  console.log(`[Env] MONGODB_URI=${maskValue(process.env.MONGODB_URI || process.env.MONGO_URI)}`);
+  console.log(`[Env] SQLITE_DB_PATH=${process.env.SQLITE_DB_PATH || process.env.DATABASE_PATH || '(default: backend/data/supermarket.db)'}`);
   console.log(`[Env] JWT_SECRET=${maskValue(process.env.JWT_SECRET)}`);
   console.log(`[Env] CORS_ORIGINS=${process.env.CORS_ORIGINS ? 'set' : 'using defaults'}`);
   console.log(`[Env] FRONTEND_URL=${process.env.FRONTEND_URL || 'http://localhost:5173'}`);
-  console.log(`[Env] SMTP configured=${isSmtpConfigured()}`);
-  if (!isSmtpConfigured()) {
-    console.log(`[Env] SMTP missing=${getMissingSmtpVars().join(', ')}`);
+  console.log(`[Env] Brevo Email API configured=${isEmailConfigured()}`);
+  if (!isEmailConfigured()) {
+    console.log(`[Env] Brevo missing=${getMissingEmailVars().join(', ')}`);
   }
-  logSmtpEnvironment();
+  logEmailEnvironment();
 };
 
 export const getRequiredEnv = (key) => {

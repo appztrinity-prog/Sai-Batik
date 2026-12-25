@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import {
   normalizeFaqOrdersByLeadingNumber,
   normalizeFaqOrdersByCreatedAt,
@@ -8,7 +8,7 @@ import {
 dotenv.config();
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
   const byNumber = await normalizeFaqOrdersByLeadingNumber();
   const faqs = byNumber || (await normalizeFaqOrdersByCreatedAt());
   const mode = byNumber ? 'leading question number' : 'creation date';

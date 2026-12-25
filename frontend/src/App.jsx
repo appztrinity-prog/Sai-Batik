@@ -16,13 +16,10 @@ import { EnquiryProvider } from './context/EnquiryContext';
 
 const Home = lazy(() => import('./pages/Home'));
 const ProductsPage = lazy(() => import('./pages/ProductsPage'));
-const FoodCorner = lazy(() => import('./pages/FoodCorner'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const FAQPage = lazy(() => import('./pages/FAQPage'));
 const OffersPage = lazy(() => import('./pages/OffersPage'));
-const VacanciesPage = lazy(() => import('./pages/VacanciesPage'));
-const CareerApplyPage = lazy(() => import('./pages/CareerApplyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -31,7 +28,7 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const AdminDashboardLayout = lazy(() => import('./pages/admin/AdminDashboardLayout'));
 
 const PageLoader = () => (
-  <div style={{ padding: '48px', textAlign: 'center', color: '#64748b' }}>Loading...</div>
+  <div style={{ padding: '48px', textAlign: 'center', color: '#302521' }}>Loading...</div>
 );
 
 function App() {
@@ -50,15 +47,12 @@ function App() {
                     <Routes>
                       <Route path="/" element={<Home />} />
                       <Route path="/products" element={<ProductsPage />} />
-                      <Route path="/food-corner" element={<FoodCorner />} />
                       <Route path="/contact-us" element={<ContactPage />} />
                       <Route path="/contact" element={<Navigate to="/contact-us" replace />} />
                       <Route path="/about-us" element={<AboutPage />} />
                       <Route path="/about" element={<Navigate to="/about-us" replace />} />
                       <Route path="/faq" element={<FAQPage />} />
                       <Route path="/offers/:offerId?" element={<OffersPage />} />
-                      <Route path="/vacancies/:vacancyId?" element={<VacanciesPage />} />
-                      <Route path="/careers/apply/:vacancyId" element={<CareerApplyPage />} />
                       <Route path="/terms" element={<TermsPage />} />
                       <Route path="/privacy" element={<PrivacyPolicyPage />} />
 

@@ -1,12 +1,12 @@
 import dotenv from 'dotenv';
-import connectMongo, { disconnectMongo } from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import User from '../models/User.js';
 
 dotenv.config();
 
 const seedAdmin = async () => {
   try {
-    await connectMongo();
+    connectSqlite();
     console.log('Database connected successfully for seeding.');
 
     const defaultAdmin = {
@@ -36,12 +36,12 @@ const seedAdmin = async () => {
       console.log('Password: Admin@123 (Change upon first login)');
     }
 
-    await disconnectMongo();
+    disconnectSqlite();
     process.exit(0);
   } catch (error) {
     console.error(`Seeding error: ${error.message}`);
     try {
-      await disconnectMongo();
+      disconnectSqlite();
     } catch {
       // ignore disconnect errors during failure cleanup
     }

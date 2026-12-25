@@ -49,8 +49,7 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
   const emailInputRef = useRef(null);
   const modalEmailInputRef = useRef(null);
 
-  const isFoodCorner = product?.enquirySource === 'food-corner';
-  const isGeneral = product?.enquirySource === 'general' || (!product?.name && !isFoodCorner);
+  const isGeneral = product?.enquirySource === 'general' || !product?.name;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -75,7 +74,7 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
       productName: product?.name || '',
       message: product?.initialMessage || '',
     });
-  }, [isOpen, product, isGeneral, isFoodCorner]);
+  }, [isOpen, product, isGeneral]);
 
   useEffect(() => {
     if (!showEmailRequiredModal) return undefined;
@@ -229,15 +228,11 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
           phone: form.phone.trim(),
           email: form.email.trim(),
           productName: form.productName.trim(),
-          quantityRequired: isFoodCorner ? '' : form.quantity.trim(),
-          message: buildSubmissionMessage(form, { isFoodCorner }),
+          quantityRequired: form.quantity.trim(),
+          message: buildSubmissionMessage(form, { isFoodCorner: false }),
         };
 
-        if (isFoodCorner) {
-          await enquiryService.submitFoodCornerEnquiry(payload);
-        } else {
-          await enquiryService.submitProductEnquiry(payload);
-        }
+        await enquiryService.submitProductEnquiry(payload);
       }
 
       completeSubmission();
@@ -272,20 +267,14 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
 
   const handleWhatsApp = () => {
     if (isGeneral || !validate({ requireEmail: false })) return;
-    openWhatsAppEnquiry(form, { isFoodCorner });
+    openWhatsAppEnquiry(form, { isFoodCorner: false });
   };
 
-  const modalTitle = isGeneral
-    ? 'Customer Enquiry'
-    : isFoodCorner
-      ? 'Food Corner Enquiry'
-      : 'Product Enquiry';
+  const modalTitle = isGeneral ? 'Customer Enquiry' : 'Product Enquiry';
 
   const modalSubtitle = isGeneral
     ? 'Send us your enquiry and our team will get back to you shortly.'
-    : isFoodCorner
-      ? 'Ask about food items, availability, pricing, or special requests.'
-      : 'Ask about details, availability, pricing, delivery, or other questions.';
+    : 'Ask about details, availability, pricing, delivery, or other questions.';
 
   return (
     <div className="enquiry-modal-overlay" onClick={onClose} role="presentation">
@@ -433,10 +422,10 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
             ) : (
               <>
             <section className="enquiry-section">
-              <h3>{isFoodCorner ? 'Food Item' : 'Product Enquiry'}</h3>
+              <h3>Product Enquiry</h3>
               <div className="enquiry-grid">
-                <div className={`enquiry-field ${isFoodCorner ? 'full-width' : ''} ${errors.productName ? 'has-error' : ''}`}>
-                  <label htmlFor="enquiry-productName">{isFoodCorner ? 'Food Item *' : 'Product Name *'}</label>
+                <div className={`enquiry-field ${errors.productName ? 'has-error' : ''}`}>
+                  <label htmlFor="enquiry-productName">Product Name *</label>
                   <div className="enquiry-input-wrap">
                     <FiPackage />
                     <input
@@ -450,27 +439,25 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
                   {errors.productName && <span className="enquiry-error">{errors.productName}</span>}
                 </div>
 
-                {!isFoodCorner ? (
-                  <div className="enquiry-field">
-                    <label htmlFor="enquiry-quantity">Quantity Required</label>
-                    <div className="enquiry-input-wrap">
-                      <FiTag />
-                      <input
-                        id="enquiry-quantity"
-                        name="quantity"
-                        value={form.quantity}
-                        onChange={handleChange}
-                        placeholder="e.g. 2 kg, 5 units"
-                      />
-                    </div>
+                <div className="enquiry-field">
+                  <label htmlFor="enquiry-quantity">Quantity Required</label>
+                  <div className="enquiry-input-wrap">
+                    <FiTag />
+                    <input
+                      id="enquiry-quantity"
+                      name="quantity"
+                      value={form.quantity}
+                      onChange={handleChange}
+                      placeholder="e.g. 2 kg, 5 units"
+                    />
                   </div>
-                ) : null}
+                </div>
               </div>
             </section>
 
             <section className="enquiry-section">
               <h3>Message</h3>
-              {!isFoodCorner ? (
+              {true ? (
                 <div className={`enquiry-field ${errors.enquiryType ? 'has-error' : ''}`}>
                   <label htmlFor="enquiry-enquiryType">Enquiry Type</label>
                   <div className="enquiry-input-wrap">

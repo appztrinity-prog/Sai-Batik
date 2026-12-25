@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaShieldAlt, FaSignInAlt } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
@@ -26,7 +26,7 @@ export const LoginPage = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
-  const storeName = cmsData?.storeName || 'Wins Wereld Winkel';
+  const storeName = cmsData?.storeName || 'Sai Batik';
   const storeLogo = cmsData?.logo ? getImageUrl(cmsData.logo) : '/logo.png';
 
   useEffect(() => {

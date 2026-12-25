@@ -1,120 +1,4 @@
-import mongoose from 'mongoose';
-
-const productSchema = new mongoose.Schema(
-  {
-    productType: {
-      type: String,
-      enum: ['grocery', 'food-corner'],
-      default: 'grocery',
-      index: true,
-    },
-    productName: {
-      type: String,
-      required: [true, 'Product name is required'],
-      trim: true,
-    },
-    categoryId: {
-      type: mongoose.Schema.Types.Mixed,
-      required: [true, 'Category is required'],
-    },
-    categoryName: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    price: {
-      type: Number,
-      required: [true, 'Price is required'],
-      min: 0,
-    },
-    stockStatus: {
-      type: String,
-      enum: ['in_stock', 'out_of_stock'],
-      default: 'in_stock',
-    },
-    weightUnit: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    imageUrl: {
-      type: String,
-      required: [true, 'Product image is required'],
-      trim: true,
-    },
-    featuredProduct: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-    showOnHomepage: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-    status: {
-      type: String,
-      enum: ['active', 'inactive', 'deleted'],
-      default: 'active',
-      index: true,
-    },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    shortDescription: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    menuDisplayTiming: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    specialBadge: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    cookingStartTime: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    cookingEndTime: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    // Legacy fields kept for backward compatibility with existing data/API consumers
-    name: { type: String, trim: true },
-    type: { type: String, enum: ['grocery', 'food', 'food-corner'] },
-    image: { type: String, default: '' },
-    weight: { type: String, trim: true, default: '' },
-    stock: { type: Number, default: 0, min: 0 },
-    isFeatured: { type: Boolean, default: false },
-    description: { type: String, trim: true, default: '' },
-    displayTime: { type: String, trim: true, default: '' },
-    badge: { type: String, trim: true, default: '' },
-    oldPrice: { type: Number, default: null, min: 0 },
-    rating: { type: Number, min: 0, max: 5, default: 4.5 },
-    reviews: { type: Number, min: 0, default: 0 },
-  },
-  {
-    timestamps: true,
-    collection: 'products',
-  }
-);
-
-productSchema.index({ productType: 1, status: 1, categoryId: 1 });
-productSchema.index({ featuredProduct: 1, status: 1 });
-productSchema.index({ showOnHomepage: 1, status: 1 });
-productSchema.index({ productName: 'text', categoryName: 'text' });
+import BaseModel from '../db/BaseModel.js';
 
 const syncLegacyFields = (doc) => {
   if (doc.productName) doc.name = doc.productName;
@@ -128,8 +12,17 @@ const syncLegacyFields = (doc) => {
   if (doc.imageUrl) doc.image = doc.imageUrl;
   else if (doc.image) doc.imageUrl = doc.image;
 
+  if (doc.size) doc.weightUnit = doc.size;
+  else if (doc.weightUnit) doc.size = doc.weightUnit;
   if (doc.weightUnit) doc.weight = doc.weightUnit;
-  else if (doc.weight) doc.weightUnit = doc.weight;
+  else if (doc.weight) {
+    doc.weightUnit = doc.weight;
+    if (!doc.size) doc.size = doc.weight;
+  }
+
+  if (Array.isArray(doc.colors) && doc.colors.length > 0 && !doc.imageUrl) {
+    doc.imageUrl = doc.colors[0].imageUrl || '';
+  }
 
   const featured = Boolean(doc.showOnHomepage ?? doc.featuredProduct ?? doc.isFeatured);
   doc.showOnHomepage = featured;
@@ -151,87 +44,102 @@ const syncLegacyFields = (doc) => {
   else if (doc.badge) doc.specialBadge = doc.badge;
 };
 
-productSchema.pre('save', function preSave(next) {
-  syncLegacyFields(this);
-  next();
-});
+const syncLegacyUpdate = (update) => {
+  if (update.productName !== undefined) update.name = update.productName;
+  else if (update.name !== undefined) update.productName = update.name;
 
-productSchema.pre('findOneAndUpdate', function (next) {
-  const update = this.getUpdate();
-  if (update) {
-    const getField = (key) => {
-      if (update.$set && update.$set[key] !== undefined) return update.$set[key];
-      return update[key];
-    };
+  if (update.productType === 'food-corner') update.type = 'food';
+  else if (update.productType === 'grocery') update.type = 'grocery';
+  else if (update.type === 'food') update.productType = 'food-corner';
+  else if (update.type === 'grocery') update.productType = 'grocery';
 
-    const setField = (key, val) => {
-      if (update.$set) {
-        update.$set[key] = val;
-      } else {
-        update[key] = val;
-      }
-    };
+  if (update.imageUrl !== undefined) update.image = update.imageUrl;
+  else if (update.image !== undefined) update.imageUrl = update.image;
 
-    const productName = getField('productName');
-    const name = getField('name');
-    if (productName !== undefined) setField('name', productName);
-    else if (name !== undefined) setField('productName', name);
-
-    const productType = getField('productType');
-    const type = getField('type');
-    if (productType === 'food-corner') setField('type', 'food');
-    else if (productType === 'grocery') setField('type', 'grocery');
-    else if (type === 'food') setField('productType', 'food-corner');
-    else if (type === 'grocery') setField('productType', 'grocery');
-
-    const imageUrl = getField('imageUrl');
-    const image = getField('image');
-    if (imageUrl !== undefined) setField('image', imageUrl);
-    else if (image !== undefined) setField('imageUrl', image);
-
-    const weightUnit = getField('weightUnit');
-    const weight = getField('weight');
-    if (weightUnit !== undefined) setField('weight', weightUnit);
-    else if (weight !== undefined) setField('weightUnit', weight);
-
-    const showOnHomepage = getField('showOnHomepage');
-    const featuredProduct = getField('featuredProduct');
-    const isFeatured = getField('isFeatured');
-    if (showOnHomepage !== undefined || featuredProduct !== undefined || isFeatured !== undefined) {
-      const featured = Boolean(showOnHomepage ?? featuredProduct ?? isFeatured);
-      setField('showOnHomepage', featured);
-      setField('isFeatured', featured);
-      setField('featuredProduct', featured);
-    }
-
-    const stockStatus = getField('stockStatus');
-    const stock = getField('stock');
-    if (stockStatus === 'in_stock') setField('stock', 1);
-    if (stockStatus === 'out_of_stock') setField('stock', 0);
-    if (stock !== undefined) {
-      const numStock = Number(stock);
-      if (numStock > 0) setField('stockStatus', 'in_stock');
-      if (numStock === 0) setField('stockStatus', 'out_of_stock');
-    }
-
-    const shortDescription = getField('shortDescription');
-    const description = getField('description');
-    if (shortDescription !== undefined) setField('description', shortDescription);
-    else if (description !== undefined) setField('shortDescription', description);
-
-    const menuDisplayTiming = getField('menuDisplayTiming');
-    const displayTime = getField('displayTime');
-    if (menuDisplayTiming !== undefined) setField('displayTime', menuDisplayTiming);
-    else if (displayTime !== undefined) setField('menuDisplayTiming', displayTime);
-
-    const specialBadge = getField('specialBadge');
-    const badge = getField('badge');
-    if (specialBadge !== undefined) setField('badge', specialBadge);
-    else if (badge !== undefined) setField('specialBadge', badge);
+  if (update.size !== undefined) {
+    update.weightUnit = update.size;
+    update.weight = update.size;
+  } else if (update.weightUnit !== undefined) {
+    update.weight = update.weightUnit;
+    update.size = update.weightUnit;
+  } else if (update.weight !== undefined) {
+    update.weightUnit = update.weight;
+    update.size = update.weight;
   }
-  next();
-});
 
-const Product = mongoose.model('Product', productSchema);
+  if (
+    update.showOnHomepage !== undefined ||
+    update.featuredProduct !== undefined ||
+    update.isFeatured !== undefined
+  ) {
+    const featured = Boolean(
+      update.showOnHomepage ?? update.featuredProduct ?? update.isFeatured
+    );
+    update.showOnHomepage = featured;
+    update.isFeatured = featured;
+    update.featuredProduct = featured;
+  }
+
+  if (update.stockStatus === 'in_stock') update.stock = 1;
+  if (update.stockStatus === 'out_of_stock') update.stock = 0;
+  if (update.stock !== undefined) {
+    const numStock = Number(update.stock);
+    if (numStock > 0) update.stockStatus = 'in_stock';
+    if (numStock === 0) update.stockStatus = 'out_of_stock';
+  }
+
+  if (update.shortDescription !== undefined) update.description = update.shortDescription;
+  else if (update.description !== undefined) update.shortDescription = update.description;
+
+  if (update.menuDisplayTiming !== undefined) update.displayTime = update.menuDisplayTiming;
+  else if (update.displayTime !== undefined) update.menuDisplayTiming = update.displayTime;
+
+  if (update.specialBadge !== undefined) update.badge = update.specialBadge;
+  else if (update.badge !== undefined) update.specialBadge = update.badge;
+};
+
+const Product = new BaseModel({
+  tableName: 'products',
+  fields: {
+    productType: { type: 'string', enum: ['grocery', 'food-corner'], default: 'grocery' },
+    productName: { type: 'string', required: [true, 'Product name is required'], trim: true },
+    categoryId: { type: 'string', required: [true, 'Category is required'] },
+    categoryName: { type: 'string', trim: true, default: '' },
+    price: { type: 'number', default: null },
+    stockStatus: { type: 'string', enum: ['in_stock', 'out_of_stock'], default: 'in_stock' },
+    weightUnit: { type: 'string', trim: true, default: '' },
+    size: { type: 'string', trim: true, default: '' },
+    colors: { type: 'json', default: () => [] },
+    imageUrl: { type: 'string', required: [true, 'Product image is required'], trim: true },
+    featuredProduct: { type: 'boolean', default: false },
+    showOnHomepage: { type: 'boolean', default: false },
+    status: { type: 'string', enum: ['active', 'inactive', 'deleted'], default: 'active' },
+    createdBy: { type: 'string', default: null },
+    updatedBy: { type: 'string', default: null },
+    shortDescription: { type: 'string', trim: true, default: '' },
+    menuDisplayTiming: { type: 'string', trim: true, default: '' },
+    specialBadge: { type: 'string', trim: true, default: '' },
+    cookingStartTime: { type: 'string', trim: true, default: '' },
+    cookingEndTime: { type: 'string', trim: true, default: '' },
+    name: { type: 'string', trim: true, default: null },
+    type: { type: 'string', default: null },
+    image: { type: 'string', default: '' },
+    weight: { type: 'string', trim: true, default: '' },
+    stock: { type: 'number', default: 0 },
+    isFeatured: { type: 'boolean', default: false },
+    description: { type: 'string', trim: true, default: '' },
+    displayTime: { type: 'string', trim: true, default: '' },
+    badge: { type: 'string', trim: true, default: '' },
+    oldPrice: { type: 'number', default: null },
+    rating: { type: 'number', default: 4.5 },
+    reviews: { type: 'number', default: 0 },
+  },
+  preSave(doc) {
+    syncLegacyFields(doc);
+  },
+  preUpdate(update) {
+    syncLegacyUpdate(update);
+  },
+});
 
 export default Product;

@@ -33,14 +33,14 @@ export const ProtectedRoute = ({ children, adminOnly = false, allowedRoles }) =>
           justifyContent: 'center',
           minHeight: '100vh',
           background: '#f8fafc',
-          color: '#1e3a8a',
+          color: '#0e4765',
           fontFamily: 'sans-serif',
         }}
       >
         <div
           className="loader"
           style={{
-            borderTopColor: '#3b82f6',
+            borderTopColor: '#0e4765',
             width: '40px',
             height: '40px',
             borderWidth: '4px',

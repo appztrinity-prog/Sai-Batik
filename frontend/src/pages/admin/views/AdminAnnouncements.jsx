@@ -265,8 +265,8 @@ export const AdminAnnouncements = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }} />
-          <div style={{ height: '150px', background: '#cbd5e1' }} />
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }} />
+          <div style={{ height: '150px', background: '#F8F5EF' }} />
         </div>
       ) : announcements.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -301,7 +301,7 @@ export const AdminAnnouncements = () => {
                           onError={(e) => { e.target.style.display = 'none'; }}
                         />
                       ) : (
-                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>No banner</span>
+                        <span style={{ fontSize: '0.8rem', color: '#302521' }}>No banner</span>
                       )}
                     </td>
                     <td data-label="Title" style={{ fontWeight: 600 }}>{announcement.title}</td>

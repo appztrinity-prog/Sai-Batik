@@ -22,21 +22,17 @@
     "db:homepage-about": "node src/scripts/initHomepageAbout.js",
     "db:sync-home-about": "node src/scripts/syncHomeAbout.js",
     "db:categories": "node src/scripts/initCategories.js",
-    "db:food-corner-categories": "node src/scripts/initFoodCornerCategories.js",
-    "db:food-corner": "node src/scripts/initFoodCorner.js",
     "db:manager": "node src/scripts/initManager.js",
-    "db:vacancies": "node src/scripts/initVacancies.js",
-    "db:sync-careers": "node src/scripts/syncCareersCollections.js",
     "seed-portal-auth": "node src/scripts/seedPortalAuth.js",
-    "db:test": "node src/scripts/testMongoConnection.js",
-    "test:smtp": "node scripts/test-smtp.js",
+    "db:test": "node src/scripts/testSqliteConnection.js",
+    "test:email": "node scripts/test-brevo-email.js",
     "test:forgot-password": "node scripts/test-forgot-password.js",
-    "check:smtp-env": "node scripts/check-smtp-env.js"
+    "check:email-env": "node scripts/check-email-env.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
     "bcryptjs": "^2.4.3",
-    "cloudinary": "^2.5.1",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
@@ -44,9 +40,7 @@
     "express-validator": "^7.1.0",
     "helmet": "^8.2.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.4.1",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^6.10.1"
+    "multer": "^1.4.5-lts.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.2"

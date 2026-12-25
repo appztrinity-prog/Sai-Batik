@@ -12,10 +12,10 @@ test('Admin can update homepage store name', async ({ page }) => {
 
   const storeInput = page.locator('input').filter({ has: page.locator('xpath=..//label[contains(text(),"Store Name")]') }).first();
   const nameField = page.locator('label:has-text("Store Name")').locator('..').locator('input');
-  await nameField.fill('Wins Wereld Winkel E2E');
+  await nameField.fill('Sai Batik E2E');
   await page.getByRole('button', { name: /save/i }).click();
   await expect(page.getByText(/updated successfully/i)).toBeVisible({ timeout: 10000 });
 
   await page.goto('/');
-  await expect(page.getByText('Wins Wereld Winkel E2E').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Sai Batik E2E').first()).toBeVisible({ timeout: 15000 });
 });

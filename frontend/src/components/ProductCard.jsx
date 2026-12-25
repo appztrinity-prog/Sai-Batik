@@ -1,6 +1,8 @@
-import { FaWhatsapp } from 'react-icons/fa';
+import { useState } from 'react';
+import { FaEye, FaWhatsapp } from 'react-icons/fa';
 import { getImageUrl } from '../services/api';
 import { buildProductAlt } from '../utils/seoImageAlt';
+import ProductDetailsModal from './ProductDetailsModal';
 import './ProductCard.css';
 
 const FALLBACK_IMAGE =
@@ -13,69 +15,113 @@ const ProductCard = ({
   variant = 'default',
   showQuantityBadge = true,
 }) => {
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const inStock = Number(product.stock) > 0;
   const isMinimal = variant === 'minimal';
-  const weightUnit = (product.weightUnit || product.weightUnitSize || product.weight || '').trim();
+  const sizeOrWeight = (
+    product.size ||
+    product.weightUnit ||
+    product.weightUnitSize ||
+    product.weight ||
+    ''
+  ).trim();
 
   return (
-    <article
-      className={`store-product-card ${isMinimal ? 'store-product-card--minimal' : ''} ${className}`.trim()}
-    >
-      <div className="store-product-image-wrap">
-        <img
-          src={getImageUrl(product.image)}
-          alt={buildProductAlt(product.name)}
-          className="store-product-image"
-          loading="lazy"
-          decoding="async"
-          width="320"
-          height="240"
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = FALLBACK_IMAGE;
+    <>
+      <article
+        className={`store-product-card ${isMinimal ? 'store-product-card--minimal' : ''} ${className}`.trim()}
+      >
+        <div
+          className="store-product-image-wrap"
+          onClick={() => setIsDetailsOpen(true)}
+          role="button"
+          tabIndex={0}
+          aria-label={`View details for ${product.name}`}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setIsDetailsOpen(true);
+            }
           }}
-        />
-        {showQuantityBadge && weightUnit ? (
-          <span className="store-product-quantity-badge">{weightUnit}</span>
-        ) : null}
-      </div>
-
-      <div className="store-product-body">
-        <h3 className="store-product-name" title={product.name}>
-          {product.name}
-        </h3>
-
-        {!isMinimal && (
-          <div className="store-product-price-block">
-            <span className="store-product-price">€{Number(product.price || 0).toFixed(2)}</span>
-            {product.oldPrice != null && product.oldPrice > product.price && (
-              <span className="store-product-old-price">€{Number(product.oldPrice).toFixed(2)}</span>
-            )}
-          </div>
-        )}
-
-        <div className={`store-product-availability ${inStock ? 'available' : 'unavailable'}`}>
-          <span className={`store-status-dot ${inStock ? 'green' : 'red'}`} />
-          {inStock ? 'Available' : 'Currently Unavailable'}
+        >
+          <img
+            src={getImageUrl(product.image)}
+            alt={buildProductAlt(product.name)}
+            className="store-product-image"
+            loading="lazy"
+            decoding="async"
+            width="320"
+            height="240"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = FALLBACK_IMAGE;
+            }}
+          />
+          {showQuantityBadge && sizeOrWeight ? (
+            <span className="store-product-quantity-badge">{sizeOrWeight}</span>
+          ) : null}
         </div>
 
-        <button
-          type="button"
-          className={`store-product-enquiry-btn ${!inStock ? 'disabled' : ''}`}
-          disabled={!inStock}
-          aria-label={`Enquire about ${product.name}`}
-          title={
-            inStock
-              ? 'Open product enquiry form'
-              : 'Enquiry is unavailable because this product is currently out of stock.'
-          }
-          onClick={() => onEnquiry?.(product)}
-        >
-          <FaWhatsapp className="store-whatsapp-icon" />
-          Enquiry
-        </button>
-      </div>
-    </article>
+        <div className="store-product-body">
+          <h3
+            className="store-product-name store-product-name--clickable"
+            title={product.name}
+            onClick={() => setIsDetailsOpen(true)}
+          >
+            {product.name}
+          </h3>
+
+          {!isMinimal && product.price != null && product.price !== '' && (
+            <div className="store-product-price-block">
+              <span className="store-product-price">LKR {Number(product.price).toFixed(2)}</span>
+              {product.oldPrice != null && product.oldPrice > product.price && (
+                <span className="store-product-old-price">LKR {Number(product.oldPrice).toFixed(2)}</span>
+              )}
+            </div>
+          )}
+
+          <div className={`store-product-availability ${inStock ? 'available' : 'unavailable'}`}>
+            <span className={`store-status-dot ${inStock ? 'green' : 'red'}`} />
+            {inStock ? 'Available' : 'Currently Unavailable'}
+          </div>
+
+          <div className="store-product-actions">
+            <button
+              type="button"
+              className="store-product-details-btn"
+              aria-label={`View product ${product.name}`}
+              onClick={() => setIsDetailsOpen(true)}
+            >
+              <FaEye className="store-details-icon" />
+              View product
+            </button>
+
+            <button
+              type="button"
+              className={`store-product-enquiry-btn ${!inStock ? 'disabled' : ''}`}
+              disabled={!inStock}
+              aria-label={`Enquire about ${product.name}`}
+              title={
+                inStock
+                  ? 'Open product enquiry form'
+                  : 'Enquiry is unavailable because this product is currently out of stock.'
+              }
+              onClick={() => onEnquiry?.(product)}
+            >
+              <FaWhatsapp className="store-whatsapp-icon" />
+              Enquiry
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <ProductDetailsModal
+        product={product}
+        isOpen={isDetailsOpen}
+        onClose={() => setIsDetailsOpen(false)}
+        onEnquiry={onEnquiry}
+      />
+    </>
   );
 };
 

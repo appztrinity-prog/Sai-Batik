@@ -1,48 +1,23 @@
-import mongoose from 'mongoose';
-
-const siteSettingsSchema = new mongoose.Schema(
-  {
-    storeName: {
-      type: String,
-      trim: true,
-      default: 'Wins Wereld Winkel',
-    },
-    storeLogo: {
-      type: String,
-      default: '/logo.png',
-    },
-    physicalAddress: {
-      type: String,
-      default: '',
-      trim: true,
-    },
-    supermarketOpeningHours: {
-      type: String,
-      default: '8:00 AM - 10:00 PM',
-      trim: true,
-    },
-    foodCornerOpeningHours: {
-      type: String,
-      default: '11:00 AM - 11:00 PM',
-      trim: true,
-    },
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      default: null,
-    },
-  },
-  { timestamps: true, collection: 'sitesettings' }
-);
+import BaseModel from '../db/BaseModel.js';
 
 export const getDefaultSiteSettings = () => ({
-  storeName: 'Wins Wereld Winkel',
+  storeName: 'Sai Batik',
   storeLogo: '/logo.png',
   physicalAddress: '',
   supermarketOpeningHours: '8:00 AM - 10:00 PM',
   foodCornerOpeningHours: '11:00 AM - 11:00 PM',
 });
 
-const SiteSettings = mongoose.model('SiteSettings', siteSettingsSchema);
+const SiteSettings = new BaseModel({
+  tableName: 'sitesettings',
+  fields: {
+    storeName: { type: 'string', trim: true, default: 'Sai Batik' },
+    storeLogo: { type: 'string', default: '/logo.png' },
+    physicalAddress: { type: 'string', default: '', trim: true },
+    supermarketOpeningHours: { type: 'string', default: '8:00 AM - 10:00 PM', trim: true },
+    foodCornerOpeningHours: { type: 'string', default: '11:00 AM - 11:00 PM', trim: true },
+    updatedBy: { type: 'string', default: null },
+  },
+});
 
 export default SiteSettings;

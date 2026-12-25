@@ -1,94 +1,26 @@
-import mongoose from 'mongoose';
+import BaseModel from '../db/BaseModel.js';
 
-/**
- * Singleton document holding the Offers page Hero Banner and Promotion Banner.
- * The service layer always reads/writes the single most-recent document.
- */
-const offerBannerSchema = new mongoose.Schema(
-  {
-    // Hero banner (top of the offers page)
-    heroImage: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    heroTitle: {
-      type: String,
-      trim: true,
-      default: 'Exclusive Offers & Deals',
-      maxlength: 150,
-    },
-    heroSubtitle: {
-      type: String,
-      trim: true,
-      default: 'Save big every day',
-      maxlength: 200,
-    },
+const OfferBanner = new BaseModel({
+  tableName: 'offer_banners',
+  fields: {
+    heroImage: { type: 'string', trim: true, default: '' },
+    heroTitle: { type: 'string', trim: true, default: 'Exclusive Offers & Deals' },
+    heroSubtitle: { type: 'string', trim: true, default: 'Save big every day' },
     heroDescription: {
-      type: String,
+      type: 'string',
       trim: true,
-      default: 'Discover handpicked discounts across the supermarket and food corner.',
-      maxlength: 600,
+      default: 'Discover handpicked seasonal offers across our Sri Lankan batik fashion and traditional artistry collections.',
     },
-    heroButtonText: {
-      type: String,
-      trim: true,
-      default: 'Shop Offers',
-      maxlength: 50,
-    },
-    heroButtonLink: {
-      type: String,
-      trim: true,
-      default: '#offers',
-    },
-
-    // Promotion banner (mid/bottom of the offers page)
-    promoImage: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    promoTitle: {
-      type: String,
-      trim: true,
-      default: 'Weekend Specials',
-      maxlength: 150,
-    },
-    promoSubtitle: {
-      type: String,
-      trim: true,
-      default: 'Limited time only',
-      maxlength: 200,
-    },
-    promoDescription: {
-      type: String,
-      trim: true,
-      default: '',
-      maxlength: 600,
-    },
-    promoButtonText: {
-      type: String,
-      trim: true,
-      default: 'Explore Now',
-      maxlength: 50,
-    },
-    promoButtonLink: {
-      type: String,
-      trim: true,
-      default: '#offers',
-    },
-
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
+    heroButtonText: { type: 'string', trim: true, default: 'Shop Offers' },
+    heroButtonLink: { type: 'string', trim: true, default: '#offers' },
+    promoImage: { type: 'string', trim: true, default: '' },
+    promoTitle: { type: 'string', trim: true, default: 'Weekend Specials' },
+    promoSubtitle: { type: 'string', trim: true, default: 'Limited time only' },
+    promoDescription: { type: 'string', trim: true, default: '' },
+    promoButtonText: { type: 'string', trim: true, default: 'Explore Now' },
+    promoButtonLink: { type: 'string', trim: true, default: '#offers' },
+    updatedBy: { type: 'string', default: null },
   },
-  {
-    timestamps: true,
-    collection: 'offer_banners',
-  }
-);
-
-const OfferBanner = mongoose.model('OfferBanner', offerBannerSchema);
+});
 
 export default OfferBanner;

@@ -23,12 +23,12 @@
   font-size: 2.75rem;
   font-weight: 800;
   margin-bottom: 18px;
-  color: #1e3a5f;
+  color: #0e4765;
   line-height: 1.15;
 }
 
 .about-title span {
-  color: #22c55e;
+  color: var(--color-primary);
 }
 
 .about-desc {
@@ -51,7 +51,7 @@
   align-items: center;
   gap: 14px;
   font-weight: 700;
-  color: #1e3a5f;
+  color: #0e4765;
   font-size: 1.05rem;
 }
 
@@ -59,8 +59,8 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid #22c55e;
-  color: #22c55e;
+  border: 2px solid var(--color-primary);
+  color: var(--color-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,7 +69,7 @@
 }
 
 .about-learn-btn {
-  background: #22c55e;
+  background: var(--color-primary);
   color: #ffffff;
   padding: 14px 34px;
   border-radius: 10px;
@@ -81,7 +81,7 @@
 }
 
 .about-learn-btn:hover {
-  background: #16a34a;
+  background: var(--color-primary-dark);
   transform: translateY(-1px);
 }
 

@@ -47,7 +47,7 @@ const Footer = () => {
   if (!cmsData) {
     return (
       <footer className="footer-main">
-        <div className="container" style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+        <div className="container" style={{ padding: '24px', textAlign: 'center', color: '#F8F5EF' }}>
           {error || 'Footer content unavailable.'}
         </div>
       </footer>
@@ -66,7 +66,7 @@ const Footer = () => {
   const quickLinks = footer.quickLinks.filter((link) => link.enabled && link.label);
   const footerCategoryLinks = mapProductCategoriesToFooterLinks(catalogCategories);
   const legalLinks = footer.legalLinks.filter((link) => link.enabled && link.label);
-  const copyrightName = footer.copyrightText || cmsData.storeName || 'Wins Wereld Winkel';
+  const copyrightName = footer.copyrightText || cmsData.storeName || 'Sai Batik';
 
   return (
     <footer className="footer-main" id="footer">
@@ -131,8 +131,6 @@ const Footer = () => {
             <div className="footer-contact-list">
               <p><FiClock /> {footer.supermarketLabel}</p>
               <p className="footer-hours-sub">{cmsData.supermarketTimings || ''}</p>
-              <p><FiClock /> {footer.foodCornerLabel}</p>
-              <p className="footer-hours-sub">{cmsData.foodCornerTimings || ''}</p>
               {footer.sundayHours && (
                 <p className="footer-hours-sub">{footer.sundayHours}</p>
               )}

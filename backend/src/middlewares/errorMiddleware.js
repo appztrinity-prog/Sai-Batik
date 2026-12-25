@@ -3,21 +3,21 @@ export const errorHandler = (err, req, res, next) => {
   let message = err.message;
   let errors = null;
 
-  // Mongoose duplicate key error
+  // SQLite duplicate key error
   if (err.code === 11000) {
     statusCode = 400;
     const field = Object.keys(err.keyValue)[0];
     message = `Duplicate field value entered: ${field}. Please use another value.`;
   }
 
-  // Mongoose validation error
+  // Validation error
   if (err.name === 'ValidationError') {
     statusCode = 400;
     message = 'Validation Error';
     errors = Object.values(err.errors).map((el) => el.message);
   }
 
-  // Mongoose cast error (e.g. invalid ObjectId)
+  // Cast / format error
   if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid format for field: ${err.path}`;
@@ -37,11 +37,17 @@ export const errorHandler = (err, req, res, next) => {
   if (err.name === 'MulterError') {
     statusCode = 400;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      message = req.originalUrl?.includes('home-banner') ||
+      if (
+        req.originalUrl?.includes('home-banner') ||
         req.originalUrl?.includes('/banner') ||
         req.originalUrl?.includes('announcement')
-        ? 'Banner image file size must not exceed 5MB'
-        : 'Image file size must not exceed 3MB';
+      ) {
+        message = 'Banner image file size must not exceed 5MB';
+      } else if (req.originalUrl?.includes('product')) {
+        message = 'Product image file size must not exceed 2MB';
+      } else {
+        message = 'Image file size must not exceed 3MB';
+      }
     } else {
       message = err.message;
     }

@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import HomepageBanner from '../models/HomepageBanner.js';
 
 dotenv.config();
@@ -24,7 +24,7 @@ const defaultBanner = {
 };
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
   const existing = await HomepageBanner.findOne({ status: 'active' });
   if (existing) {

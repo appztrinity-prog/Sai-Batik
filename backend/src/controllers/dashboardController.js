@@ -36,7 +36,6 @@ export const getStats = async (req, res, next) => {
         success: true,
         data: {
           totalProducts: counts.activeGroceryProducts,
-          foodCornerProducts: counts.activeFoodCornerProducts,
           activeOffers: counts.activeOffers,
           totalEnquiries: counts.activeMessages,
           unreadEnquiries: counts.unreadMessages,
@@ -82,11 +81,6 @@ export const getStats = async (req, res, next) => {
         products: {
           total: counts.activeGroceryProducts,
           active: counts.activeGroceryProducts,
-          inactive: 0,
-        },
-        foodCornerProducts: {
-          total: counts.activeFoodCornerProducts,
-          active: counts.activeFoodCornerProducts,
           inactive: 0,
         },
         categories: {

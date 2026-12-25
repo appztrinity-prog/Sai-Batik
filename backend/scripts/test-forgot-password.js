@@ -1,14 +1,14 @@
 /**
  * End-to-end API test for forgot / reset password flow.
  * Requires: backend running on API_BASE_URL (default http://localhost:5000)
- *           MONGODB_URI in backend/.env
+ *           SQLITE_DB_PATH in backend/.env (or default backend/data/supermarket.db)
  */
 import '../src/config/loadEnv.js';
 import crypto from 'crypto';
 import bcrypt from 'bcrypt';
-import connectMongo, { disconnectMongo } from '../src/config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../src/config/sqlite.js';
 import Admin from '../src/models/Admin.js';
-import { isSmtpConfigured } from '../src/config/smtp.js';
+import { isEmailConfigured } from '../src/config/brevo.js';
 
 const API_BASE = (process.env.API_BASE_URL || 'http://localhost:5000').replace(/\/$/, '');
 const ADMIN_EMAIL = 'admin@winswereldwinkel.nl';
@@ -67,12 +67,12 @@ const restoreAdminPassword = async (password) => {
 
 const run = async () => {
   console.log(`[test-forgot-password] API base: ${API_BASE}`);
-  console.log(`[test-forgot-password] SMTP configured: ${isSmtpConfigured()}`);
+  console.log(`[test-forgot-password] Brevo Email API configured: ${isEmailConfigured()}`);
 
   try {
-    await connectMongo();
+    connectSqlite();
   } catch (error) {
-    console.error(`[test-forgot-password] MongoDB connection failed: ${error.message}`);
+    console.error(`[test-forgot-password] SQLite connection failed: ${error.message}`);
     process.exit(1);
   }
 
@@ -174,19 +174,19 @@ const run = async () => {
 
     await clearAdminResetToken();
 
-    // 6. Forgot-password SMTP behaviour
+    // 6. Forgot-password Brevo Email API behaviour
     const forgotResult = await apiPost('/api/auth/forgot-password', { email: ADMIN_EMAIL });
-    if (!isSmtpConfigured()) {
+    if (!isEmailConfigured()) {
       log(
-        'SMTP not configured returns 500 with missing vars',
+        'Brevo Email API not configured returns 500 with missing vars',
         forgotResult.status === 500 &&
-          forgotResult.data.message?.includes('SMTP_USER') &&
-          forgotResult.data.message?.includes('SMTP_PASS'),
+          forgotResult.data.message?.includes('BREVO_API_KEY') &&
+          forgotResult.data.message?.includes('BREVO_SENDER_EMAIL'),
         `status=${forgotResult.status} message=${forgotResult.data.message}`
       );
     } else {
       log(
-        'Forgot-password sends email when SMTP configured',
+        'Forgot-password sends email when Brevo Email API configured',
         forgotResult.status === 200 && forgotResult.data.success === true,
         `status=${forgotResult.status} message=${forgotResult.data.message}`
       );
@@ -213,7 +213,7 @@ const run = async () => {
     failed += 1;
   } finally {
     await clearAdminResetToken();
-    await disconnectMongo();
+    disconnectSqlite();
   }
 
   console.log(`\n[test-forgot-password] Results: ${passed} passed, ${failed} failed`);

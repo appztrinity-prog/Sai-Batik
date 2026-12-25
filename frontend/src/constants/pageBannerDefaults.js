@@ -1,16 +1,10 @@
 import { PRODUCTS_PAGE_HERO_IMAGE } from './productsPageDefaults';
 
-export const normalizePageType = (value) => {
-  const normalized = String(value || '').trim().toLowerCase();
-  if (normalized === 'food-corner') return 'foodcorner';
-  return normalized;
-};
+export const normalizePageType = (value) => String(value || '').trim().toLowerCase();
 
 export const BANNER_PAGE_OPTIONS = [
   { value: 'home', label: 'Home Page' },
   { value: 'products', label: 'Products Page' },
-  { value: 'foodcorner', label: 'Food Corner Page' },
-  { value: 'vacancies', label: 'Vacancies Page' },
   { value: 'faq', label: 'FAQ Page' },
   { value: 'contact', label: 'Contact Us Page' },
 ];
@@ -22,53 +16,27 @@ export const getPageBannerLabel = (pageType) =>
 const PAGE_BANNER_DEFAULTS = {
   home: {
     pageType: 'home',
-    badgeText: 'BETTER LIVING',
-    title: 'Fresh Products',
-    highlightedTitle: 'Better Living',
-    description: 'Your one-stop supermarket for quality products and great offers.',
-    buttonText: 'EXPLORE PRODUCTS',
+    badgeText: 'TRADITIONAL ARTISTRY',
+    title: 'Sri Lankan',
+    highlightedTitle: 'Batik Fashion',
+    description: 'Handcrafted Sri Lankan batik fashion and traditional artistry, woven with timeless heritage.',
+    buttonText: 'EXPLORE COLLECTIONS',
     buttonUrl: '/products',
-    button2Text: 'EXPLORE FOOD CORNER',
-    button2Url: '/food-corner',
     backgroundImage: '/images/home-banner-produce.jpg',
     sideCardTitle: 'Open Time',
-    overlayColor: '#0f172a',
+    overlayColor: '#0e4765',
     overlayOpacity: 0.35,
     isActive: true,
   },
   products: {
     pageType: 'products',
-    badgeText: 'OUR STORE',
-    title: 'Our',
-    highlightedTitle: 'Products',
-    description: 'Browse fresh groceries, beverages, spices, frozen foods and daily essentials.',
+    badgeText: 'OUR COLLECTIONS',
+    title: 'Batik',
+    highlightedTitle: 'Collections',
+    description: 'Explore handcrafted Sri Lankan batik sarees, shirts, dresses, sarongs, and traditional artisanal textiles.',
     backgroundImage: PRODUCTS_PAGE_HERO_IMAGE,
     overlayColor: '#000000',
     overlayOpacity: 0.5,
-    isActive: true,
-  },
-  foodcorner: {
-    pageType: 'foodcorner',
-    badgeText: 'FOOD CORNER',
-    title: 'Enjoy Delicious',
-    highlightedTitle: 'Food Corner',
-    description: 'Freshly prepared meals, snacks and beverages made daily.',
-    backgroundImage:
-      'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f172a',
-    overlayOpacity: 0.45,
-    isActive: true,
-  },
-  vacancies: {
-    pageType: 'vacancies',
-    badgeText: 'JOIN OUR TEAM',
-    title: 'Join Our Team',
-    highlightedTitle: '',
-    description: 'Build your career with Ins Wereld Winkel.',
-    backgroundImage:
-      'https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f172a',
-    overlayOpacity: 0.55,
     isActive: true,
   },
   faq: {
@@ -79,7 +47,7 @@ const PAGE_BANNER_DEFAULTS = {
     description: 'Find answers about our products, services and store policies.',
     backgroundImage:
       'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f172a',
+    overlayColor: '#0e4765',
     overlayOpacity: 0.85,
     isActive: true,
   },
@@ -91,7 +59,7 @@ const PAGE_BANNER_DEFAULTS = {
     description: 'We are here to help. Reach out anytime.',
     backgroundImage:
       'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f2d52',
+    overlayColor: '#0e4765',
     overlayOpacity: 0.9,
     isActive: true,
   },

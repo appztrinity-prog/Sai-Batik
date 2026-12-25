@@ -138,8 +138,8 @@ export const AdminCategories = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-          <div style={{ height: '150px', background: '#cbd5e1' }}></div>
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+          <div style={{ height: '150px', background: '#F8F5EF' }}></div>
         </div>
       ) : (categories?.length ?? 0) > 0 ? (
         <div className="table-responsive-wrapper">
@@ -164,7 +164,7 @@ export const AdminCategories = () => {
                       onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800'; }}
                     />
                   </td>
-                  <td data-label="Category ID" style={{ fontWeight: 500, color: '#64748b' }}>{cat.id}</td>
+                  <td data-label="Category ID" style={{ fontWeight: 500, color: '#302521' }}>{cat.id}</td>
                   <td data-label="Category Name" style={{ fontWeight: 600 }}>{formatCategoryName(cat.name)}</td>
                   <td data-label="Status">
                     <span className={`status-badge-admin ${cat.status}`}>
@@ -250,7 +250,7 @@ export const AdminCategories = () => {
 
                 {formData.image && (
                   <div className="upload-preview-container">
-                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Preview:</p>
+                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#302521' }}>Preview:</p>
                     <img 
                       src={getImageUrl(formData.image)} 
                       alt="Category Preview" 

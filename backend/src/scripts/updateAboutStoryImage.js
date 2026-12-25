@@ -1,30 +1,30 @@
 import dotenv from 'dotenv';
-import mongoose from 'mongoose';
-import connectMongo, { disconnectMongo } from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
+import AboutUsCMS from '../models/AboutCMS.js';
 
 dotenv.config();
 
 const NEW_IMG = '/images/premium_supermarket_hero.png';
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
-  const res = await mongoose.connection.db.collection('aboutus').updateMany(
+  const res = await AboutUsCMS.updateMany(
     {},
-    { $set: { 'storySection.image': NEW_IMG, storyImage: NEW_IMG } }
+    { $set: { 'storySection.image': NEW_IMG } }
   );
   console.log(`Updated ${res.modifiedCount} document(s) in aboutus`);
 
-  const doc = await mongoose.connection.db.collection('aboutus').findOne({});
-  console.log('Current story image:', doc?.storySection?.image || doc?.storyImage || '(none)');
+  const doc = await AboutUsCMS.findOne({});
+  console.log('Current story image:', doc?.storySection?.image || '(none)');
 
-  await disconnectMongo();
+  disconnectSqlite();
 };
 
-run().catch(async (err) => {
+run().catch((err) => {
   console.error(err);
   try {
-    await disconnectMongo();
+    disconnectSqlite();
   } catch {
     // ignore
   }

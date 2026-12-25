@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidId } from '../config/sqlite.js';
 import AboutUsCMS, { getDefaultAboutCMS } from '../models/AboutCMS.js';
 import {
   AboutIntroduction,
@@ -572,7 +572,7 @@ export const uploadOwnerPhoto = async (file, user) => {
 const syncList = async (Model, items = [], user, moduleName) => {
   const existing = await Model.find();
   const incomingIds = new Set(
-    items.filter((i) => i.id && mongoose.Types.ObjectId.isValid(i.id)).map((i) => String(i.id))
+    items.filter((i) => i.id && isValidId(i.id)).map((i) => String(i.id))
   );
 
   for (const old of existing) {
@@ -591,7 +591,7 @@ const syncList = async (Model, items = [], user, moduleName) => {
     delete data.updated_at;
     delete data._id;
 
-    if (item.id && mongoose.Types.ObjectId.isValid(item.id)) {
+    if (item.id && isValidId(item.id)) {
       const updated = await Model.findByIdAndUpdate(item.id, data, { new: true, runValidators: true });
       if (updated) results.push(updated);
     } else {

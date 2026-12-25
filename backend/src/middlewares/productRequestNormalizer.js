@@ -49,6 +49,13 @@ export const normalizeProductRequestBody = (req, _res, next) => {
     body.imageUrl = body.image;
   }
 
+  if ((!body.imageUrl || String(body.imageUrl).trim() === '') && Array.isArray(body.colors)) {
+    const firstColorImage = body.colors.find((c) => c && c.imageUrl && String(c.imageUrl).trim() !== '')?.imageUrl;
+    if (firstColorImage) {
+      body.imageUrl = String(firstColorImage).trim();
+    }
+  }
+
   if (body.description !== undefined && body.shortDescription === undefined) {
     body.shortDescription = body.description;
   }

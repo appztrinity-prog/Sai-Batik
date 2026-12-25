@@ -50,7 +50,7 @@ export const AdminOverview = () => {
       <div className="stats-loading-skeleton">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '32px' }}>
             {[...Array(isManager ? 5 : 7)].map((_, i) => (
-            <div key={i} className="stat-card-admin" style={{ animation: 'pulse 1.5s infinite ease-in-out', background: '#e2e8f0', height: '106px', border: 'none' }} />
+            <div key={i} className="stat-card-admin" style={{ animation: 'pulse 1.5s infinite ease-in-out', background: '#F8F5EF', height: '106px', border: 'none' }} />
           ))}
         </div>
       </div>
@@ -60,7 +60,6 @@ export const AdminOverview = () => {
   if (isManager) {
     const hasNoData =
       (stats?.totalProducts || 0) === 0 &&
-      (stats?.foodCornerProducts || 0) === 0 &&
       (stats?.activeOffers || 0) === 0 &&
       (stats?.totalEnquiries || 0) === 0 &&
       (stats?.activeAnnouncements || 0) === 0;
@@ -73,13 +72,6 @@ export const AdminOverview = () => {
             <div className="stat-card-info">
               <span className="stat-card-value">{stats?.totalProducts || 0}</span>
               <span className="stat-card-label">Total Grocery Products</span>
-            </div>
-          </div>
-          <div className="stat-card-admin">
-            <div className="stat-card-icon-wrap icon-teal"><FaUtensils /></div>
-            <div className="stat-card-info">
-              <span className="stat-card-value">{stats?.foodCornerProducts || 0}</span>
-              <span className="stat-card-label">Food Corner Count</span>
             </div>
           </div>
           <div className="stat-card-admin">
@@ -119,10 +111,6 @@ export const AdminOverview = () => {
               <FaPlus className="quick-action-card-icon" />
               <span>Add Product</span>
             </div>
-            <div className="quick-action-card" onClick={() => navigate(`${getDashboardBase(location.pathname)}/food-corner`)}>
-              <FaPlus className="quick-action-card-icon" />
-              <span>Add Food Corner Item</span>
-            </div>
             <div className="quick-action-card" onClick={() => navigate('/admin/dashboard/messages')}>
               <FaEnvelopeOpenText className="quick-action-card-icon" />
               <span>View Enquiries</span>
@@ -141,7 +129,7 @@ export const AdminOverview = () => {
               {recentActivities.length > 0 ? (
                 recentActivities.map((item) => (
                   <div key={`${item._id || item.createdAt}-${item.action}`} className="activity-item">
-                    <div className="activity-dot" style={{ backgroundColor: '#3b82f6' }} />
+                    <div className="activity-dot" style={{ backgroundColor: '#0e4765' }} />
                     <div className="activity-text">{item.description}</div>
                     <div className="activity-time">
                       {new Date(item.createdAt).toLocaleString()}
@@ -149,7 +137,7 @@ export const AdminOverview = () => {
                   </div>
                 ))
               ) : (
-                <div style={{ textAlign: 'center', color: '#64748b', padding: '20px 0' }}>No recent activities.</div>
+                <div style={{ textAlign: 'center', color: '#302521', padding: '20px 0' }}>No recent activities.</div>
               )}
             </div>
           </div>
@@ -169,7 +157,7 @@ export const AdminOverview = () => {
                   </div>
                 ))
               ) : (
-                <div style={{ textAlign: 'center', color: '#64748b', padding: '20px 0' }}>No recent enquiries.</div>
+                <div style={{ textAlign: 'center', color: '#302521', padding: '20px 0' }}>No recent enquiries.</div>
               )}
             </div>
           </div>
@@ -186,13 +174,6 @@ export const AdminOverview = () => {
           <div className="stat-card-info">
             <span className="stat-card-value">{stats?.totalProducts || 0}</span>
             <span className="stat-card-label">Grocery Products</span>
-          </div>
-        </div>
-        <div className="stat-card-admin">
-          <div className="stat-card-icon-wrap icon-teal"><FaUtensils /></div>
-          <div className="stat-card-info">
-            <span className="stat-card-value">{stats?.foodCornerProducts || 0}</span>
-            <span className="stat-card-label">Food Corner</span>
           </div>
         </div>
         <div className="stat-card-admin">
@@ -236,7 +217,7 @@ export const AdminOverview = () => {
         <div className="dashboard-panel">
           <h3 className="panel-title">
             <span>Recent Activity</span>
-            <span style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 500 }}>Live Feed</span>
+            <span style={{ fontSize: '0.8rem', color: '#302521', fontWeight: 500 }}>Live Feed</span>
           </h3>
           <div className="activity-list">
             {stats?.recentActivities?.length > 0 ? (
@@ -247,7 +228,7 @@ export const AdminOverview = () => {
                     style={{
                       backgroundColor:
                         act.type === 'message' ? '#ef4444'
-                          : act.type === 'product' ? '#3b82f6'
+                          : act.type === 'product' ? '#0e4765'
                             : act.type === 'category' ? '#2ecc71' : '#a855f7',
                     }}
                   />
@@ -256,7 +237,7 @@ export const AdminOverview = () => {
                 </div>
               ))
             ) : (
-              <div style={{ textAlign: 'center', color: '#64748b', padding: '20px 0' }}>No recent activities.</div>
+              <div style={{ textAlign: 'center', color: '#302521', padding: '20px 0' }}>No recent activities.</div>
             )}
           </div>
         </div>

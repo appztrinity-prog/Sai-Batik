@@ -1,53 +1,30 @@
-import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
+import BaseModel from '../db/BaseModel.js';
 
-const emailVerificationSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      index: true,
-    },
+const EmailVerification = new BaseModel({
+  tableName: 'email_verifications',
+  fields: {
+    userId: { type: 'string', required: true },
     userModel: {
-      type: String,
+      type: 'string',
       required: true,
       enum: ['User', 'Admin', 'ManagerAccount', 'Manager'],
     },
-    pendingEmail: {
-      type: String,
-      required: true,
-      trim: true,
-      lowercase: true,
-    },
-    otpCode: {
-      type: String,
-      required: true,
-    },
-    expiresAt: {
-      type: Date,
-      required: true,
+    pendingEmail: { type: 'string', required: true, trim: true, lowercase: true },
+    otpCode: { type: 'string', required: true },
+    expiresAt: { type: 'date', required: true },
+  },
+  methods: {
+    async compareOtp(enteredOtp) {
+      return bcrypt.compare(enteredOtp, this.otpCode);
     },
   },
-  {
-    timestamps: true,
-    collection: 'email_verifications',
-  }
-);
-
-// TTL index to automatically delete documents after expiresAt
-emailVerificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
-// Method to verify OTP code
-emailVerificationSchema.methods.compareOtp = async function (enteredOtp) {
-  return bcrypt.compare(enteredOtp, this.otpCode);
-};
-
-// Static helper to hash OTP
-emailVerificationSchema.statics.hashOtp = async function (otp) {
-  const salt = await bcrypt.genSalt(10);
-  return bcrypt.hash(otp, salt);
-};
-
-const EmailVerification = mongoose.model('EmailVerification', emailVerificationSchema);
+  statics: {
+    async hashOtp(otp) {
+      const salt = await bcrypt.genSalt(10);
+      return bcrypt.hash(otp, salt);
+    },
+  },
+});
 
 export default EmailVerification;

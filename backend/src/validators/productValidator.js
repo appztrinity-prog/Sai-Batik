@@ -31,7 +31,10 @@ const isValidImageUrl = (value) => {
 
 const imageUrlRule = (required = false) =>
   body(['imageUrl', 'image']).custom((_, { req }) => {
-    const value = req.body.imageUrl ?? req.body.image;
+    const colorImage = Array.isArray(req.body.colors)
+      ? req.body.colors.find((c) => c && c.imageUrl && String(c.imageUrl).trim() !== '')?.imageUrl
+      : '';
+    const value = req.body.imageUrl || req.body.image || colorImage;
     if (!value || String(value).trim() === '') {
       if (required) throw new Error('Product image is required');
       return true;
@@ -80,6 +83,7 @@ export const createProductRules = [
     }),
   productTypeRule,
   body('price')
+    .optional({ nullable: true, checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('Price must be greater than or equal to 0'),
   imageUrlRule(true),
@@ -93,7 +97,8 @@ export const createProductRules = [
   featuredRule,
   body('stockStatus').optional().isIn(['in_stock', 'out_of_stock']),
   body('status').optional().isIn(['active', 'inactive']),
-  body(['weightUnit', 'weightUnitSize', 'weight']).optional(),
+  body(['weightUnit', 'weightUnitSize', 'weight', 'size']).optional(),
+  body('colors').optional().isArray().withMessage('Colors must be an array'),
   body(['shortDescription', 'description']).optional(),
   body('menuDisplayTiming').optional(),
 ];
@@ -113,7 +118,7 @@ export const updateProductRules = [
   body(['categoryId', 'category', 'categoryName']).optional({ values: 'falsy' }),
   productTypeRule,
   body('price')
-    .optional()
+    .optional({ nullable: true, checkFalsy: true })
     .isFloat({ min: 0 })
     .withMessage('Price must be greater than or equal to 0'),
   imageUrlRule(false),
@@ -135,7 +140,8 @@ export const updateProductRules = [
   featuredRule,
   body('stockStatus').optional().isIn(['in_stock', 'out_of_stock']),
   body('status').optional().isIn(['active', 'inactive', 'deleted']),
-  body(['weightUnit', 'weightUnitSize', 'weight']).optional(),
+  body(['weightUnit', 'weightUnitSize', 'weight', 'size']).optional(),
+  body('colors').optional().isArray().withMessage('Colors must be an array'),
   body(['shortDescription', 'description']).optional(),
   body('menuDisplayTiming').optional(),
 ];

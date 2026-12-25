@@ -25,7 +25,6 @@ export const getManagerDashboard = async (req, res, next) => {
       success: true,
       data: {
         totalProducts: counts.activeGroceryProducts,
-        foodCornerProducts: counts.activeFoodCornerProducts,
         activeOffers: counts.activeOffers,
         customerEnquiries: counts.activeMessages,
         unreadEnquiries: counts.unreadMessages,

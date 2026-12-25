@@ -1,21 +1,4 @@
-import mongoose from 'mongoose';
-
-const legalSectionSchema = new mongoose.Schema(
-  {
-    heading: { type: String, default: '', trim: true },
-    body: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
-const legalPageSchema = new mongoose.Schema(
-  {
-    title: { type: String, default: '', trim: true },
-    lastUpdated: { type: String, default: '', trim: true },
-    sections: { type: [legalSectionSchema], default: [] },
-  },
-  { _id: false }
-);
+import BaseModel from '../db/BaseModel.js';
 
 const DEFAULT_TERMS = {
   title: 'Terms and Conditions',
@@ -71,19 +54,17 @@ const DEFAULT_PRIVACY = {
   ],
 };
 
-const legalPageCmsSchema = new mongoose.Schema(
-  {
-    terms: { type: legalPageSchema, default: () => ({}) },
-    privacy: { type: legalPageSchema, default: () => ({}) },
-  },
-  { timestamps: true }
-);
-
 export const getDefaultLegalPages = () => ({
   terms: JSON.parse(JSON.stringify(DEFAULT_TERMS)),
   privacy: JSON.parse(JSON.stringify(DEFAULT_PRIVACY)),
 });
 
-const LegalPageCMS = mongoose.model('LegalPageCMS', legalPageCmsSchema, 'legalpages');
+const LegalPageCMS = new BaseModel({
+  tableName: 'legalpages',
+  fields: {
+    terms: { type: 'json', default: () => ({}) },
+    privacy: { type: 'json', default: () => ({}) },
+  },
+});
 
 export default LegalPageCMS;

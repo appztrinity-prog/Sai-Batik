@@ -224,6 +224,19 @@ export const aboutUsService = {
       ap.owner.photo = imageUrls.owner;
     }
 
+    if (Array.isArray(ap.offerings)) {
+      ap.offerings = await Promise.all(
+        ap.offerings.map(async (item, idx) => {
+          if (item?.image?.startsWith('data:image')) {
+            const file = await dataUrlToFile(item.image, `offer-${idx}.jpg`);
+            const uploadedUrl = await aboutUsService.uploadImage(file);
+            return { ...item, image: uploadedUrl };
+          }
+          return item;
+        })
+      );
+    }
+
     const payload = buildSyncPayload(ap);
     const data = await apiRequest(() => api.put('/about/admin/sync', payload));
     return mapModulePageToFrontend(data);

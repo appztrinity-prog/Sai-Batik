@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import ContactCMS, { getDefaultContactCMS } from '../models/ContactCMS.js';
 
 dotenv.config();
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
   const existing = await ContactCMS.findOne();
   if (existing) {

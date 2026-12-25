@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import HomepageBanner from '../models/HomepageBanner.js';
 
 dotenv.config();
@@ -7,7 +7,7 @@ dotenv.config();
 const BACKGROUND_IMAGE = '/uploads/home-banner/home-banner-produce.jpg';
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
   const active = await HomepageBanner.findOne({ status: 'active' }).sort({ updatedAt: -1 });
   if (active) {

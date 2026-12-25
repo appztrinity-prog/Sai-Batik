@@ -1,8 +1,6 @@
-import mongoose from 'mongoose';
+import { isValidId } from '../config/sqlite.js';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
-import FoodCornerCategory from '../models/FoodCornerCategory.js';
-import { resolveCategoryReference } from './foodCornerCategoryService.js';
 import { handleBase64Upload } from '../middlewares/uploadMiddleware.js';
 import { logManagerActivity } from './activityLogService.js';
 
@@ -13,27 +11,7 @@ const parseBoolean = (value) => {
   return undefined;
 };
 
-export const normalizeProductType = (value) => {
-  const raw = value == null ? '' : String(value).trim().toLowerCase();
-  if (!raw) return 'grocery';
-
-  // Accept common label variants (e.g. "Food Corner", "Grocery")
-  if (
-    raw === 'food' ||
-    raw === 'food-corner' ||
-    raw === 'food corner' ||
-    raw === 'foodcorner'
-  ) {
-    return 'food-corner';
-  }
-
-  if (raw === 'grocery' || raw === 'supermarket' || raw === 'supermarket section') {
-    return 'grocery';
-  }
-
-  // Default to grocery for unknown values
-  return 'grocery';
-};
+export const normalizeProductType = () => 'grocery';
 
 const parseTimeToMinutes = (timeValue) => {
   if (!timeValue) return null;
@@ -79,7 +57,7 @@ const findGroceryCategory = async (categoryId) => {
   const raw = String(categoryId || '').trim();
   if (!raw) return null;
 
-  if (mongoose.Types.ObjectId.isValid(raw)) {
+  if (isValidId(raw)) {
     const byId = await Category.findById(raw);
     if (byId) return byId;
   }
@@ -90,15 +68,7 @@ const findGroceryCategory = async (categoryId) => {
   return Category.findOne({ name: new RegExp(`^${escapeRegex(raw)}$`, 'i') });
 };
 
-const resolveCategory = async (productType, categoryId) => {
-  if (productType === 'food-corner') {
-    const category = await resolveCategoryReference(categoryId);
-    return {
-      categoryId: category._id,
-      categoryName: category.categoryName,
-    };
-  }
-
+const resolveCategory = async (_productType, categoryId) => {
   const category = await findGroceryCategory(categoryId);
   if (!category) {
     const error = new Error('Grocery category not found');
@@ -125,6 +95,9 @@ export const formatProduct = (doc) => {
   const stockStatus =
     plain.stockStatus || (Number(plain.stock) > 0 ? 'in_stock' : 'out_of_stock');
 
+  const sizeValue = plain.size || plain.weightUnit || plain.weight || '';
+  const colorsList = Array.isArray(plain.colors) ? plain.colors : [];
+
   return {
     ...plain,
     id: plain._id?.toString?.() ?? plain.id,
@@ -134,7 +107,9 @@ export const formatProduct = (doc) => {
     featuredProduct,
     showOnHomepage: featuredProduct,
     stockStatus,
-    weightUnit: plain.weightUnit || plain.weight || '',
+    size: sizeValue,
+    colors: colorsList,
+    weightUnit: sizeValue,
     shortDescription: plain.shortDescription || plain.description || '',
     menuDisplayTiming: plain.menuDisplayTiming || plain.displayTime || '',
     specialBadge: plain.specialBadge || plain.badge || '',
@@ -146,7 +121,7 @@ export const formatProduct = (doc) => {
     type: productType === 'food-corner' ? 'food' : 'grocery',
     image: imageUrl,
     isFeatured: featuredProduct,
-    weight: plain.weightUnit || plain.weight || '',
+    weight: sizeValue,
     stock: stockStatus === 'in_stock' ? Math.max(Number(plain.stock) || 1, 1) : 0,
     description: plain.shortDescription || plain.description || '',
     displayTime: plain.menuDisplayTiming || plain.displayTime || '',
@@ -168,6 +143,10 @@ export const formatProductListItem = (doc) => {
     price: plain.price,
     image: plain.imageUrl || plain.image || '',
     imageUrl: plain.imageUrl || plain.image || '',
+    colors: plain.colors || [],
+    size: plain.size || '',
+    description: plain.description || plain.shortDescription || '',
+    shortDescription: plain.shortDescription || plain.description || '',
     status,
     featuredProduct: plain.featuredProduct,
     showOnHomepage: plain.showOnHomepage,
@@ -248,8 +227,8 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
   );
   const productName = (body.productName || body.name || '').trim();
   const priceValue = body.price;
-  const hasPrice = priceValue !== undefined && priceValue !== null && priceValue !== '';
-  const price = hasPrice ? Number(priceValue) : undefined;
+  const hasPrice = priceValue !== undefined && priceValue !== null && String(priceValue).trim() !== '';
+  const price = hasPrice ? Number(priceValue) : null;
 
   if (!isUpdate && !productName) {
     const error = new Error('Product name is required');
@@ -257,7 +236,7 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
     throw error;
   }
 
-  if (!isUpdate && (price === undefined || Number.isNaN(price) || price < 0)) {
+  if (hasPrice && (Number.isNaN(price) || price < 0)) {
     const error = new Error('Price must be greater than or equal to 0');
     error.statusCode = 400;
     throw error;
@@ -286,12 +265,36 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
     parseBoolean(body.showOnHomepage ?? body.featuredProduct ?? body.isFeatured ?? body.featured) ??
     false;
 
+  const normalizeColors = async (rawColors) => {
+    if (!Array.isArray(rawColors)) return [];
+    const out = [];
+    for (const entry of rawColors) {
+      if (!entry) continue;
+      const colorName = String(entry.colorName || entry.name || '').trim();
+      const rawImg = entry.imageUrl || entry.image || '';
+      const resolvedImg = rawImg ? await resolveImage(rawImg) : '';
+      if (colorName || resolvedImg) {
+        out.push({ colorName, imageUrl: resolvedImg });
+      }
+    }
+    return out;
+  };
+
+  const colors = await normalizeColors(body.colors);
+  const sizeVal = String(body.size ?? body.weightUnit ?? body.weightUnitSize ?? body.weight ?? '').trim();
+  const descVal = String(body.shortDescription ?? body.description ?? '').trim();
+
   const payload = {
     productType,
     productName,
     categoryId,
     categoryName,
     price,
+    size: sizeVal,
+    weightUnit: sizeVal,
+    colors,
+    shortDescription: descVal,
+    description: descVal,
     featuredProduct: featuredValue,
     showOnHomepage: featuredValue,
     status: ['active', 'inactive'].includes(body.status) ? body.status : 'active',
@@ -302,8 +305,6 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
       body.stockStatus ||
       (body.stock > 0 || body.stock === 'in_stock' ? 'in_stock' : 'out_of_stock');
     payload.stockStatus = stockStatus === 'out_of_stock' ? 'out_of_stock' : 'in_stock';
-    payload.weightUnit = (body.weightUnit || body.weightUnitSize || body.weight || '').trim();
-    payload.shortDescription = '';
     payload.menuDisplayTiming = '';
     payload.specialBadge = '';
     payload.cookingStartTime = '';
@@ -315,17 +316,17 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
       validateCookingTimes(cookingStartTime, cookingEndTime);
     }
 
-    payload.shortDescription = (body.shortDescription || body.description || '').trim();
     payload.menuDisplayTiming = (body.menuDisplayTiming || body.displayTime || '').trim();
     payload.specialBadge = (body.specialBadge || body.badge || '').trim();
     payload.cookingStartTime = cookingStartTime;
     payload.cookingEndTime = cookingEndTime;
     payload.stockStatus = 'in_stock';
-    payload.weightUnit = '';
   }
 
-  if (imageInput !== undefined) {
+  if (imageInput !== undefined && String(imageInput).trim() !== '') {
     payload.imageUrl = await resolveImage(imageInput);
+  } else if (colors.length > 0 && colors[0].imageUrl) {
+    payload.imageUrl = colors[0].imageUrl;
   }
 
   return payload;
@@ -359,13 +360,17 @@ export const buildPartialProductUpdate = async (body, existing) => {
   }
 
   if (body.price !== undefined) {
-    const price = Number(body.price);
-    if (Number.isNaN(price) || price < 0) {
-      const error = new Error('Price must be greater than or equal to 0');
-      error.statusCode = 400;
-      throw error;
+    if (body.price === null || String(body.price).trim() === '') {
+      update.price = null;
+    } else {
+      const price = Number(body.price);
+      if (Number.isNaN(price) || price < 0) {
+        const error = new Error('Price must be greater than or equal to 0');
+        error.statusCode = 400;
+        throw error;
+      }
+      update.price = price;
     }
-    update.price = price;
   }
 
   if (hasField(body, 'categoryId', 'category', 'categoryName')) {
@@ -394,18 +399,41 @@ export const buildPartialProductUpdate = async (body, existing) => {
     update.status = body.status;
   }
 
+  if (hasField(body, 'size', 'weightUnit', 'weightUnitSize', 'weight')) {
+    const sizeVal = String(body.size ?? body.weightUnit ?? body.weightUnitSize ?? body.weight ?? '').trim();
+    update.size = sizeVal;
+    update.weightUnit = sizeVal;
+  }
+
+  if (hasField(body, 'shortDescription', 'description')) {
+    const descVal = String(body.shortDescription ?? body.description ?? '').trim();
+    update.shortDescription = descVal;
+    update.description = descVal;
+  }
+
+  if (Array.isArray(body.colors)) {
+    const normalizedColors = [];
+    for (const entry of body.colors) {
+      if (!entry) continue;
+      const colorName = String(entry.colorName || entry.name || '').trim();
+      const rawImg = entry.imageUrl || entry.image || '';
+      const resolvedImg = rawImg ? await resolveImage(rawImg) : '';
+      if (colorName || resolvedImg) {
+        normalizedColors.push({ colorName, imageUrl: resolvedImg });
+      }
+    }
+    update.colors = normalizedColors;
+    if (!hasField(body, 'imageUrl', 'image') && normalizedColors.length > 0 && normalizedColors[0].imageUrl) {
+      update.imageUrl = normalizedColors[0].imageUrl;
+    }
+  }
+
   if (productType === 'grocery') {
     if (body.stockStatus !== undefined) {
       update.stockStatus =
         body.stockStatus === 'out_of_stock' ? 'out_of_stock' : 'in_stock';
     }
-    if (hasField(body, 'weightUnit', 'weightUnitSize', 'weight')) {
-      update.weightUnit = (body.weightUnit || body.weightUnitSize || body.weight || '').trim();
-    }
   } else {
-    if (hasField(body, 'shortDescription', 'description')) {
-      update.shortDescription = (body.shortDescription || body.description || '').trim();
-    }
     if (hasField(body, 'menuDisplayTiming', 'displayTime')) {
       update.menuDisplayTiming = (body.menuDisplayTiming || body.displayTime || '').trim();
     }
@@ -469,11 +497,22 @@ export const getProductById = async (id, options = {}) => {
   return formatProduct(product);
 };
 
+export const MAX_PRODUCTS_LIMIT = 100;
+
 export const createProduct = async (body, user) => {
   const role = user?.role || user?.accountType;
   if (role === 'manager') {
     const error = new Error('Managers cannot create products');
     error.statusCode = 403;
+    throw error;
+  }
+
+  const existingCount = await Product.countDocuments({ status: { $ne: 'deleted' } });
+  if (existingCount >= MAX_PRODUCTS_LIMIT) {
+    const error = new Error(
+      `Maximum limit of ${MAX_PRODUCTS_LIMIT} products reached. Please delete an existing product before adding a new one.`
+    );
+    error.statusCode = 400;
     throw error;
   }
 
@@ -669,6 +708,7 @@ export const batchAdjustPrices = async ({ productType, categoryId, adjustmentTyp
 
   const updatedProducts = [];
   for (const product of products) {
+    if (product.price == null) continue;
     const previousPrice = product.price;
     let newPrice = previousPrice;
 

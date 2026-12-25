@@ -82,17 +82,6 @@ export const AdminDashboardLayout = () => {
     closeMobileMenu();
   }, [location.pathname]);
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    if (location.pathname.endsWith('/products') && params.get('type') === 'food-corner') {
-      navigate(`${dashboardBase}/food-corner`, { replace: true });
-      return;
-    }
-    if (location.pathname.includes('/food-corner-items')) {
-      navigate(`${dashboardBase}/food-corner`, { replace: true });
-    }
-  }, [location.pathname, location.search, navigate, dashboardBase]);
-
   const getHeaderTitle = () => {
     const path = location.pathname;
     if (path.endsWith('/dashboard')) return isManager ? 'Manager Dashboard' : 'Overview Dashboard';
@@ -101,8 +90,6 @@ export const AdminDashboardLayout = () => {
     if (path.includes('/homepage-about')) return 'Homepage About Section';
     if (path.includes('/legal-pages')) return 'Legal Pages';
     if (path.includes('/banners')) return 'Banner Management';
-    if (path.includes('/food-corner-categories')) return 'Food Corner Categories';
-    if (path.endsWith('/food-corner')) return 'Food Corner';
     if (path.includes('/categories')) return 'Catalog Categories';
     if (path.includes('/products')) return 'Catalog Products';
     if (path.includes('/offers')) return 'Offers Management';
@@ -110,8 +97,6 @@ export const AdminDashboardLayout = () => {
     if (path.includes('/testimonials')) return 'Testimonials Board';
     if (path.includes('/announcements')) return 'Offers Management';
     if (path.includes('/messages')) return 'Customer Enquiries';
-    if (path.includes('/vacancies')) return 'Vacancy Management';
-    if (path.includes('/job-applications')) return 'Job Applications';
     if (path.includes('/managers')) return 'Manager User Accounts';
     if (path.includes('/profile')) return 'My Account Settings';
     return isManager ? 'Manager Panel' : 'Admin Panel';
@@ -163,16 +148,6 @@ export const AdminDashboardLayout = () => {
         <span>Offers Studio (UI)</span>
       </NavLink>
 
-      <div className="menu-section-title">Food Corner</div>
-      <NavLink to={dashboardPath('/food-corner-categories')} className={() => sidebarClass('/food-corner-categories')} onClick={closeMobileMenu}>
-        <FaUtensils className="sidebar-link-icon" />
-        <span>Food Corner Categories</span>
-      </NavLink>
-      <NavLink to={dashboardPath('/food-corner')} className={() => sidebarClass('/food-corner')} onClick={closeMobileMenu}>
-        <FaUtensils className="sidebar-link-icon" />
-        <span>Food Corner Items</span>
-      </NavLink>
-
       <div className="menu-section-title">Content</div>
       <NavLink to={dashboardPath('/faqs')} className={() => sidebarClass('/faqs')} onClick={closeMobileMenu}>
         <FaQuestionCircle className="sidebar-link-icon" />
@@ -192,14 +167,6 @@ export const AdminDashboardLayout = () => {
         <FaEnvelopeOpenText className="sidebar-link-icon" />
         <span>Contact Messages</span>
       </NavLink>
-      <NavLink to={dashboardPath('/vacancies')} className={() => sidebarClass('/vacancies')} onClick={closeMobileMenu}>
-        <FaBriefcase className="sidebar-link-icon" />
-        <span>Vacancy Management</span>
-      </NavLink>
-      <NavLink to={dashboardPath('/job-applications')} className={() => sidebarClass('/job-applications')} onClick={closeMobileMenu}>
-        <FaBriefcase className="sidebar-link-icon" />
-        <span>Job Applications</span>
-      </NavLink>
 
       <div className="menu-section-title">User Management</div>
       <NavLink to={dashboardPath('/managers')} className={() => sidebarClass('/managers')} onClick={closeMobileMenu}>
@@ -215,12 +182,6 @@ export const AdminDashboardLayout = () => {
       <NavLink to={dashboardPath('/products')} className={() => sidebarClass('/products')} onClick={closeMobileMenu}>
         <FaBoxOpen className="sidebar-link-icon" />
         <span>Products</span>
-      </NavLink>
-
-      <div className="menu-section-title">Food Corner</div>
-      <NavLink to={dashboardPath('/food-corner')} className={() => sidebarClass('/food-corner')} onClick={closeMobileMenu}>
-        <FaUtensils className="sidebar-link-icon" />
-        <span>Food Corner Items</span>
       </NavLink>
 
       <div className="menu-section-title">Offers</div>
@@ -241,14 +202,6 @@ export const AdminDashboardLayout = () => {
       <NavLink to={dashboardPath('/messages')} className={() => sidebarClass('/messages')} onClick={closeMobileMenu}>
         <FaEnvelopeOpenText className="sidebar-link-icon" />
         <span>Customer Enquiries</span>
-      </NavLink>
-      <NavLink to={dashboardPath('/vacancies')} className={() => sidebarClass('/vacancies')} onClick={closeMobileMenu}>
-        <FaBriefcase className="sidebar-link-icon" />
-        <span>Vacancy Management</span>
-      </NavLink>
-      <NavLink to={dashboardPath('/job-applications')} className={() => sidebarClass('/job-applications')} onClick={closeMobileMenu}>
-        <FaBriefcase className="sidebar-link-icon" />
-        <span>Job Applications</span>
       </NavLink>
 
       <div className="menu-section-title">Content Management</div>

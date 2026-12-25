@@ -1,11 +1,11 @@
 {
-  "name": "Wins Wereld Winkel",
-  "short_name": "Wins Winkel",
-  "description": "Supermarket and Food Corner in Hilversum",
+  "name": "Sai Batik",
+  "short_name": "Sai Batik",
+  "description": "Sri Lankan batik fashion and traditional artistry",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1d4ed8",
+  "background_color": "#F8F5EF",
+  "theme_color": "#0e4765",
   "icons": [
     {
       "src": "/logo.png",

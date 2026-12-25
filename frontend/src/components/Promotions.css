@@ -32,11 +32,11 @@
 
 /* Gradients */
 .green-promo-card {
-  background: linear-gradient(135deg, #1e5a22 0%, #0d3811 100%);
+  background: linear-gradient(135deg, #0e4765 0%, #0e4765 100%);
 }
 
 .orange-promo-card {
-  background: linear-gradient(135deg, #e65100 0%, #bf360c 100%);
+  background: linear-gradient(135deg, #e69f2e 0%, #302521 100%);
 }
 
 /* Left Content Area */
@@ -78,7 +78,7 @@
 }
 
 .highlight-text {
-  color: #fde047; /* Yellow */
+  color: #e69f2e; /* Light Antique Gold for crisp contrast on Slate Blue */
 }
 
 .modern-promo-desc {
@@ -106,13 +106,14 @@
 }
 
 .btn-green {
-  background-color: #fde047;
-  color: #0f3612;
-  box-shadow: 0 4px 15px rgba(253, 224, 71, 0.3);
+  background-color: #e69f2e;
+  color: #FFFFFF;
+  box-shadow: 0 4px 15px rgba(230, 159, 46, 0.35);
 }
 
 .btn-green:hover {
-  background-color: #fff;
+  background-color: #FFFFFF;
+  color: #0e4765;
   transform: scale(1.05);
 }
 

@@ -17,7 +17,7 @@ const Header = () => {
   const { openEnquiry } = useEnquiry();
   const { user, isAdmin, isManager } = useAuth();
 
-  const storeName = cmsData?.storeName || 'Wins Wereld Winkel';
+  const storeName = cmsData?.storeName || 'Sai Batik';
   const showDashboard = user && (isAdmin || isManager);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -84,9 +84,7 @@ const Header = () => {
             <ul className="nav-list">
               <li><Link to="/" onClick={closeMobileMenu} className={`nav-link ${path === '/' ? 'active' : ''}`}>Home</Link></li>
               <li><Link to="/products" onClick={closeMobileMenu} className={`nav-link ${path === '/products' ? 'active' : ''}`}>Products</Link></li>
-              <li><Link to="/food-corner" onClick={closeMobileMenu} className={`nav-link ${path === '/food-corner' ? 'active' : ''}`}>Food Corner</Link></li>
               <li><Link to="/offers" onClick={closeMobileMenu} className={`nav-link ${path === '/offers' ? 'active' : ''}`}>Offers</Link></li>
-              <li><Link to="/vacancies" onClick={closeMobileMenu} className={`nav-link ${path === '/vacancies' ? 'active' : ''}`}>Vacancies</Link></li>
               <li><Link to="/about-us" onClick={closeMobileMenu} className={`nav-link ${path === '/about-us' || path === '/about' ? 'active' : ''}`}>About Us</Link></li>
               <li><Link to="/faq" onClick={closeMobileMenu} className={`nav-link ${path === '/faq' ? 'active' : ''}`}>FAQ</Link></li>
               <li><Link to="/contact-us" onClick={closeMobileMenu} className={`nav-link ${path === '/contact-us' || path === '/contact' ? 'active' : ''}`}>Contact Us</Link></li>

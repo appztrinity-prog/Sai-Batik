@@ -184,8 +184,8 @@ export const AdminManagers = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }} />
-          <div style={{ height: '150px', background: '#cbd5e1' }} />
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }} />
+          <div style={{ height: '150px', background: '#F8F5EF' }} />
         </div>
       ) : managers.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -217,7 +217,7 @@ export const AdminManagers = () => {
                           width: 40,
                           height: 40,
                           borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                          background: 'linear-gradient(135deg, #0e4765, #0e4765)',
                           color: 'white',
                           display: 'flex',
                           alignItems: 'center',
@@ -237,8 +237,8 @@ export const AdminManagers = () => {
                     <span
                       style={{
                         fontSize: '0.8rem',
-                        background: mgr.status ? '#dcfce7' : '#fee2e2',
-                        color: mgr.status ? '#166534' : '#991b1b',
+                        background: mgr.status ? '#F8F5EF' : '#fee2e2',
+                        color: mgr.status ? '#0e4765' : '#991b1b',
                         padding: '4px 10px',
                         borderRadius: '12px',
                         fontWeight: 600,
@@ -309,7 +309,7 @@ export const AdminManagers = () => {
                 </div>
 
                 <div className="admin-form-group">
-                  <label htmlFor="phoneNumber">Phone Number <span style={{ color: '#64748b', fontWeight: 400 }}>(optional)</span></label>
+                  <label htmlFor="phoneNumber">Phone Number <span style={{ color: '#302521', fontWeight: 400 }}>(optional)</span></label>
                   <input id="phoneNumber" type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} />
                 </div>
 
@@ -355,10 +355,10 @@ export const AdminManagers = () => {
             </div>
             <div className="modal-body">
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
-                <FaUserCircle style={{ fontSize: '3rem', color: '#3b82f6' }} />
+                <FaUserCircle style={{ fontSize: '3rem', color: '#0e4765' }} />
                 <div>
                   <h4 style={{ margin: 0 }}>{viewingManager.fullName}</h4>
-                  <span style={{ color: '#64748b' }}>@{viewingManager.username}</span>
+                  <span style={{ color: '#302521' }}>@{viewingManager.username}</span>
                 </div>
               </div>
               <p><strong>Email:</strong> {viewingManager.email || '—'}</p>

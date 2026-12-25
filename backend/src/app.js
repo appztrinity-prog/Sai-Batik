@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import cmsRoutes from './routes/cmsRoutes.js';
 import bannerRoutes from './routes/bannerRoutes.js';
@@ -17,7 +16,6 @@ import aboutRoutes from './routes/aboutRoutes.js';
 import aboutUsRoutes from './routes/aboutUsRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import offerRoutes from './routes/offerRoutes.js';
-import foodCornerRoutes from './routes/foodCornerRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
 import footerRoutes from './routes/footerRoutes.js';
 import homepageAboutRoutes from './routes/homepageAboutRoutes.js';
@@ -30,22 +28,8 @@ import quickActionRoutes from './routes/quickActionRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import storefrontRoutes from './routes/storefrontRoutes.js';
 import accountRoutes from './routes/accountRoutes.js';
-import jobApplicationRoutes from './routes/jobApplicationRoutes.js';
-import adminJobApplicationRoutes from './routes/adminJobApplicationRoutes.js';
-import applicationRoutes from './routes/applicationRoutes.js';
-import adminApplicationRoutes from './routes/adminApplicationRoutes.js';
-import adminDashboardRoutes from './routes/adminDashboardRoutes.js';
-import managerJobApplicationRoutes from './routes/managerJobApplicationRoutes.js';
-import vacancyRoutes from './routes/vacancyRoutes.js';
-import adminVacancyRoutes from './routes/adminVacancyRoutes.js';
-import jobEnquiryRoutes from './routes/jobEnquiryRoutes.js';
-import adminJobEnquiryRoutes from './routes/adminJobEnquiryRoutes.js';
-import managerJobEnquiryRoutes from './routes/managerJobEnquiryRoutes.js';
-import careersRoutes from './routes/careersRoutes.js';
-import vacancyShareRoutes from './routes/vacancyShareRoutes.js';
-import offerShareRoutes from './routes/offerShareRoutes.js';
 import { errorHandler } from './middlewares/errorMiddleware.js';
-import { isMongoConnected } from './config/mongo.js';
+import { isSqliteConnected, getSqlitePath } from './config/sqlite.js';
 import { UPLOAD_ROOT } from './config/paths.js';
 
 const app = express();
@@ -121,62 +105,46 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/about', aboutRoutes);
 app.use('/api/about-us', aboutUsRoutes);
 app.use('/api/products', productRoutes);
-app.use('/api/food-corner', foodCornerRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/footer', footerRoutes);
 app.use('/api/homepage-about', homepageAboutRoutes);
 app.use('/api/legal-pages', legalPagesRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/admin/enquiries', adminEnquiryRoutes);
-app.use('/api/job-applications', jobApplicationRoutes);
-app.use('/api/applications', applicationRoutes);
-app.use('/api/admin/job-applications', adminJobApplicationRoutes);
-app.use('/api/admin/applications', adminApplicationRoutes);
-app.use('/api/admin/dashboard', adminDashboardRoutes);
-app.use('/api/manager/job-applications', managerJobApplicationRoutes);
-app.use('/api/vacancies', vacancyRoutes);
-// Open Graph HTML for social crawlers (proxied from nginx for /vacancies/:id and /offers/:id)
-app.use('/vacancies', vacancyShareRoutes);
-app.use('/offers', offerShareRoutes);
-app.use('/api/careers', careersRoutes);
-app.use('/api/admin/vacancies', adminVacancyRoutes);
-app.use('/api/job-enquiries', jobEnquiryRoutes);
-app.use('/api/admin/job-enquiries', adminJobEnquiryRoutes);
-app.use('/api/manager/job-enquiries', managerJobEnquiryRoutes);
 
 app.get('/api/db-status', (req, res) => {
-  const connected = isMongoConnected();
-  const readyState = mongoose.connection.readyState;
+  const connected = isSqliteConnected();
   const message = connected ? 'Database Connected' : 'Database Disconnected';
 
   res.status(connected ? 200 : 503).json({
     success: connected,
     message,
-    readyState,
-    host: mongoose.connection.host || null,
-    database: mongoose.connection.name || null,
+    engine: 'sqlite',
+    readyState: connected ? 1 : 0,
+    database: connected ? getSqlitePath() : null,
   });
 });
 
 // Base health-check route (used by Railway/Render probes)
 app.get('/', (req, res) => {
-  const mongoState = mongoose.connection.readyState;
-  const mongoStatus =
-    mongoState === 1 ? 'connected' : mongoState === 2 ? 'connecting' : 'disconnected';
+  const connected = isSqliteConnected();
+  const dbStatus = connected ? 'connected' : 'disconnected';
 
   res.status(200).json({
     success: true,
-    message: 'Wins Wereld Winkel Supermarket API is running',
-    mongo: mongoStatus,
+    message: 'Sai Batik Supermarket API is running',
+    database: dbStatus,
+    engine: 'sqlite',
     uptimeSeconds: Math.floor(process.uptime()),
   });
 });
 
 app.get('/health', (req, res) => {
-  const mongoReady = mongoose.connection.readyState === 1;
-  res.status(mongoReady ? 200 : 503).json({
-    success: mongoReady,
-    mongo: mongoReady ? 'connected' : 'disconnected',
+  const dbReady = isSqliteConnected();
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    database: dbReady ? 'connected' : 'disconnected',
+    engine: 'sqlite',
     timestamp: new Date().toISOString(),
   });
 });

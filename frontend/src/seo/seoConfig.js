@@ -11,58 +11,50 @@ const page = (title, description, options = {}) => ({
 
 export const SEO_BY_PATH = {
   '/': page(
-    'Wins Wereld Winkel | Supermarket & Food Corner in Hilversum',
-    'Shop fresh groceries, vegetables, fruits, beverages, frozen foods and delicious takeaway meals at Wins Wereld Winkel, Hilversum.',
+    'Sai Batik | Sri Lankan Batik Fashion & Traditional Artistry',
+    'Discover authentic Sri Lankan batik fashion and traditional artistry at Sai Batik — handcrafted batik sarees, shirts, dresses, sarongs, and artisanal textiles.',
     { includeLocalBusiness: true }
   ),
   '/products': page(
-    'Products | Wins Wereld Winkel',
-    'Browse fresh vegetables, fruits, groceries, beverages and international food products.'
-  ),
-  '/food-corner': page(
-    'Food Corner | Fresh Takeaway Meals',
-    'Enjoy fresh homemade takeaway food including Biryani, Kottu Roti, Rolls, Masala Tea and more.'
-  ),
-  '/vacancies': page(
-    'Careers | Wins Wereld Winkel',
-    'Explore current job vacancies at Wins Wereld Winkel supermarket and food corner.'
+    'Collections | Sai Batik',
+    'Browse handcrafted Sri Lankan batik sarees, shirts, dresses, sarongs, silk and cotton fabrics, and traditional batik artistry.'
   ),
   '/faq': page(
-    'FAQ | Wins Wereld Winkel',
-    'Find answers to frequently asked questions about Wins Wereld Winkel supermarket, food corner, opening hours and services in Hilversum.'
+    'FAQ | Sai Batik',
+    'Find answers to frequently asked questions about Sai Batik collections, hand-dyed batik care, sizing, orders, and services.'
   ),
   '/contact-us': page(
-    'Contact Us | Wins Wereld Winkel',
-    'Contact Wins Wereld Winkel in Hilversum for enquiries about groceries, food corner meals, opening hours and customer support.'
+    'Contact Us | Sai Batik',
+    'Contact Sai Batik for enquiries about Sri Lankan batik fashion, custom orders, collections, and customer support.'
   ),
   '/about-us': page(
-    'About Us | Wins Wereld Winkel',
-    'Learn about Wins Wereld Winkel — your local supermarket and food corner in Hilversum offering fresh groceries and international products.'
+    'About Us | Sai Batik',
+    'Learn about Sai Batik — celebrating Sri Lankan batik fashion and traditional artistry through timeless hand-dyed craftsmanship.'
   ),
   '/offers': page(
-    'Offers | Wins Wereld Winkel',
-    'Discover weekly deals and special offers on groceries and essentials at Wins Wereld Winkel, Hilversum.'
+    'Offers | Sai Batik',
+    'Discover seasonal deals and special offers on handcrafted Sri Lankan batik fashion and textiles at Sai Batik.'
   ),
   '/terms': page(
-    'Terms and Conditions | Wins Wereld Winkel',
-    'Read the terms and conditions for using the Wins Wereld Winkel website and services.'
+    'Terms and Conditions | Sai Batik',
+    'Read the terms and conditions for using the Sai Batik website and services.'
   ),
   '/privacy': page(
-    'Privacy Policy | Wins Wereld Winkel',
-    'Read how Wins Wereld Winkel collects, uses and protects your personal information.'
+    'Privacy Policy | Sai Batik',
+    'Read how Sai Batik collects, uses and protects your personal information.'
   ),
-  '/login': page('Sign In | Wins Wereld Winkel', 'Secure admin and manager sign in for Wins Wereld Winkel.', {
+  '/login': page('Sign In | Sai Batik', 'Secure admin and manager sign in for Sai Batik.', {
     noindex: true,
   }),
-  '/forgot-password': page('Forgot Password | Wins Wereld Winkel', 'Reset your Wins Wereld Winkel account password.', {
+  '/forgot-password': page('Forgot Password | Sai Batik', 'Reset your Sai Batik account password.', {
     noindex: true,
   }),
-  '/reset-password': page('Reset Password | Wins Wereld Winkel', 'Create a new password for your Wins Wereld Winkel account.', {
+  '/reset-password': page('Reset Password | Sai Batik', 'Create a new password for your Sai Batik account.', {
     noindex: true,
   }),
 };
 
-const ADMIN_PREFIXES = ['/admin', '/manager', '/careers/apply'];
+const ADMIN_PREFIXES = ['/admin', '/manager'];
 
 export const getSeoForPath = (pathname) => {
   const path = pathname.split('?')[0].replace(/\/$/, '') || '/';
@@ -71,10 +63,6 @@ export const getSeoForPath = (pathname) => {
 
   if (ADMIN_PREFIXES.some((prefix) => normalized.startsWith(prefix))) {
     return page(`${SITE_NAME} Dashboard`, 'Admin dashboard access.', { noindex: true });
-  }
-
-  if (/^\/vacancies\/[^/]+$/.test(normalized)) {
-    return null;
   }
 
   return SEO_BY_PATH[normalized] || null;

@@ -12,7 +12,7 @@ const resolveImage = async (value) => {
   return value;
 };
 
-const legacyPageType = (pageType) => (pageType === 'foodcorner' ? 'food-corner' : pageType);
+const legacyPageType = (pageType) => pageType;
 
 export const formatBanner = (doc) => {
   if (!doc) return null;

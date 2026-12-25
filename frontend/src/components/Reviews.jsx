@@ -71,7 +71,7 @@ const Reviews = () => {
             ))}
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '20px', color: '#64748b' }}>
+          <div style={{ textAlign: 'center', padding: '20px', color: '#302521' }}>
             No reviews published yet.
           </div>
         )}

@@ -11,15 +11,6 @@ const ACTIVE_GROCERY_FILTER = {
   $or: [{ productType: 'grocery' }, { type: 'grocery' }],
 };
 
-const ACTIVE_FOOD_CORNER_FILTER = {
-  status: 'active',
-  $or: [
-    { productType: 'food-corner' },
-    { type: 'food' },
-    { type: 'food-corner' },
-  ],
-};
-
 const ACTIVE_BANNER_FILTER = {
   isActive: true,
   deletedAt: null,
@@ -35,7 +26,6 @@ const AVAILABLE_MESSAGE_FILTER = {
 export const fetchActiveCounts = async () => {
   const [
     activeGroceryProducts,
-    activeFoodCornerProducts,
     activeCategories,
     activeReviews,
     activeFaqs,
@@ -45,7 +35,6 @@ export const fetchActiveCounts = async () => {
     unreadMessages,
   ] = await Promise.all([
     Product.countDocuments(ACTIVE_GROCERY_FILTER),
-    Product.countDocuments(ACTIVE_FOOD_CORNER_FILTER),
     Category.countDocuments({ status: 'active' }),
     Testimonial.countDocuments({ status: 'active' }),
     FAQ.countDocuments({ status: 'active' }),
@@ -57,7 +46,6 @@ export const fetchActiveCounts = async () => {
 
   return {
     activeGroceryProducts,
-    activeFoodCornerProducts,
     activeCategories,
     activeReviews,
     activeFaqs,

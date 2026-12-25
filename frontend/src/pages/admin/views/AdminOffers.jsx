@@ -199,7 +199,7 @@ export const AdminOffers = () => {
     setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const handleImageUpload = async (field) => async (e) => {
+  const handleImageUpload = (field) => async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     if (rejectInvalidCmsImageFile(file, (msg) => addToast(msg, 'error'), e.target)) return;
@@ -484,8 +484,8 @@ export const AdminOffers = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-          <div style={{ height: '200px', background: '#cbd5e1' }}></div>
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+          <div style={{ height: '200px', background: '#F8F5EF' }}></div>
         </div>
       ) : paginatedOffers.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -518,20 +518,20 @@ export const AdminOffers = () => {
                   <td data-label="Title">
                     <div style={{ fontWeight: 600 }}>{offer.title}</div>
                     {offer.subtitle && (
-                      <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{offer.subtitle}</span>
+                      <span style={{ fontSize: '0.8rem', color: '#302521' }}>{offer.subtitle}</span>
                     )}
                   </td>
                   <td data-label="Category">
-                    <span style={{ fontSize: '0.8rem', background: '#eff6ff', color: '#1e3a8a', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                    <span style={{ fontSize: '0.8rem', background: '#F8F5EF', color: '#0e4765', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
                       {offer.category}
                     </span>
                   </td>
                   <td data-label="Badge">{offer.offerBadge || '—'}</td>
                   <td data-label="Price" style={{ fontWeight: 600 }}>
-                    {offer.offerPrice != null ? `€${Number(offer.offerPrice).toFixed(2)}` : '—'}
+                    {offer.offerPrice != null ? `LKR ${Number(offer.offerPrice).toFixed(2)}` : '—'}
                     {offer.originalPrice != null && (
                       <span style={{ fontSize: '0.78rem', color: '#94a3b8', textDecoration: 'line-through', marginLeft: 6 }}>
-                        €{Number(offer.originalPrice).toFixed(2)}
+                        LKR {Number(offer.originalPrice).toFixed(2)}
                       </span>
                     )}
                   </td>
@@ -539,7 +539,7 @@ export const AdminOffers = () => {
                     {offer.isExpired ? (
                       <span style={{ color: '#b91c1c', fontWeight: 600, fontSize: '0.8rem' }}>Expired</span>
                     ) : (
-                      <span style={{ fontSize: '0.8rem', color: '#475569' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#302521' }}>
                         {formatDateLabel(offer.endDate) === '—' ? 'No expiry' : `Till ${formatDateLabel(offer.endDate)}`}
                       </span>
                     )}
@@ -558,16 +558,16 @@ export const AdminOffers = () => {
                       <button
                         type="button"
                         onClick={() => handleReorder(offer, 'up')}
-                        style={{ background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem', lineHeight: 1 }}
+                        style={{ background: '#F8F5EF', border: '1px solid #F8F5EF', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem', lineHeight: 1 }}
                         title="Move up"
                       >
                         ▲
                       </button>
-                      <span style={{ textAlign: 'center', fontSize: '0.75rem', color: '#64748b' }}>{offer.sortOrder ?? 0}</span>
+                      <span style={{ textAlign: 'center', fontSize: '0.75rem', color: '#302521' }}>{offer.sortOrder ?? 0}</span>
                       <button
                         type="button"
                         onClick={() => handleReorder(offer, 'down')}
-                        style={{ background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem', lineHeight: 1 }}
+                        style={{ background: '#F8F5EF', border: '1px solid #F8F5EF', borderRadius: 4, cursor: 'pointer', fontSize: '0.7rem', lineHeight: 1 }}
                         title="Move down"
                       >
                         ▼
@@ -678,7 +678,6 @@ export const AdminOffers = () => {
                     <label>Offer Type</label>
                     <select name="offerDepartment" value={formData.offerDepartment} onChange={handleChange}>
                       <option value="Supermarket">Supermarket</option>
-                      <option value="Food Corner">Food Corner</option>
                     </select>
                   </div>
                   <div>
@@ -701,11 +700,11 @@ export const AdminOffers = () => {
 
                 <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div>
-                    <label>Original Price (€)</label>
+                    <label>Original Price (LKR)</label>
                     <input type="number" step="0.01" name="originalPrice" value={formData.originalPrice} onChange={handleChange} placeholder="Optional" />
                   </div>
                   <div>
-                    <label>Offer Price (€)</label>
+                    <label>Offer Price (LKR)</label>
                     <input type="number" step="0.01" name="offerPrice" value={formData.offerPrice} onChange={handleChange} placeholder="Optional" />
                   </div>
                 </div>
@@ -794,7 +793,7 @@ export const AdminOffers = () => {
 
             <form onSubmit={handleBannerSubmit}>
               <div className="modal-body">
-                <h4 style={{ color: '#1e3a8a', marginBottom: 12 }}>Hero Banner</h4>
+                <h4 style={{ color: '#0e4765', marginBottom: 12 }}>Hero Banner</h4>
                 <div className="admin-form-group">
                   <label>Hero Background Image</label>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '12px', alignItems: 'center' }}>

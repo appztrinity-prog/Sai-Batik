@@ -176,8 +176,6 @@ const FooterPreview = ({ formData }) => {
             <h5>{footer.businessHoursTitle}</h5>
             <p><FiClock /> {footer.supermarketLabel}</p>
             <small>{formData.supermarketTimings}</small>
-            <p><FiClock /> {footer.foodCornerLabel}</p>
-            <small>{formData.foodCornerTimings}</small>
             {footer.sundayHours && <small>{footer.sundayHours}</small>}
           </div>
           <div className="footer-admin-preview-col">
@@ -429,8 +427,8 @@ export const AdminSiteSettings = () => {
   if (loading) {
     return (
       <div className="settings-loading-skeleton" style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-        <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-        <div style={{ height: '200px', background: '#cbd5e1' }}></div>
+        <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+        <div style={{ height: '200px', background: '#F8F5EF' }}></div>
       </div>
     );
   }
@@ -472,7 +470,7 @@ export const AdminSiteSettings = () => {
                   name="storeName" 
                   value={formData.storeName} 
                   onChange={handleChange} 
-                  placeholder="e.g. Ins Wereld Winkel" 
+                  placeholder="e.g. Sai Batik" 
                   required 
                 />
               </div>
@@ -483,7 +481,7 @@ export const AdminSiteSettings = () => {
                     <img 
                       src={getImageUrl(formData.logo)} 
                       alt="Logo preview" 
-                      style={{ height: '80px', width: 'auto', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '6px', background: 'white' }} 
+                      style={{ height: '80px', width: 'auto', border: '1px solid #F8F5EF', borderRadius: '8px', padding: '6px', background: 'white' }} 
                     />
                   )}
                   <div className="image-upload-zone" style={{ flex: 1, padding: '16px' }}>
@@ -496,7 +494,7 @@ export const AdminSiteSettings = () => {
                     />
                     <label htmlFor="logo-file" style={{ cursor: 'pointer', margin: 0 }}>
                       <FaUpload className="upload-icon" style={{ fontSize: '1.5rem', marginBottom: '4px' }} />
-                      <p style={{ fontSize: '0.8rem', color: '#64748b' }}>Select store logo image (Max 2MB)</p>
+                      <p style={{ fontSize: '0.8rem', color: '#302521' }}>Select store logo image (Max 2MB)</p>
                     </label>
                   </div>
                 </div>
@@ -512,29 +510,16 @@ export const AdminSiteSettings = () => {
                   required
                 />
               </div>
-              <div className="admin-form-group row-split">
-                <div>
-                  <label>Supermarket Opening Hours</label>
-                  <textarea
-                    name="supermarketTimings"
-                    value={formData.supermarketTimings}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                    required
-                  />
-                </div>
-                <div>
-                  <label>Food Corner Opening Hours</label>
-                  <textarea
-                    name="foodCornerTimings"
-                    value={formData.foodCornerTimings}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder={'SATURDAY-SUNDAY (06:00 PM - 11:00 PM)'}
-                    required
-                  />
-                </div>
+              <div className="admin-form-group">
+                <label>Store Opening Hours</label>
+                <textarea
+                  name="supermarketTimings"
+                  value={formData.supermarketTimings}
+                  onChange={handleChange}
+                  rows={3}
+                  placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
+                  required
+                />
               </div>
             </div>
           )}
@@ -542,7 +527,7 @@ export const AdminSiteSettings = () => {
           {activeTab === 'contact' && (
             <div className="about-settings-sections">
               <h3>Contact Us Page Settings</h3>
-              <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '24px' }}>
+              <p style={{ color: '#302521', fontSize: '0.9rem', marginBottom: '24px' }}>
                 Manage contact information and the message form shown on the Contact page.
               </p>
 
@@ -601,7 +586,7 @@ export const AdminSiteSettings = () => {
                     name="storeName"
                     value={formData.storeName}
                     onChange={handleChange}
-                    placeholder="Ins Wereld Winkel"
+                    placeholder="Sai Batik"
                     required
                   />
                 </div>
@@ -616,29 +601,16 @@ export const AdminSiteSettings = () => {
                     required
                   />
                 </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Supermarket Opening Hours</label>
-                    <textarea
-                      name="supermarketTimings"
-                      value={formData.supermarketTimings}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label>Food Corner Opening Hours</label>
-                    <textarea
-                      name="foodCornerTimings"
-                      value={formData.foodCornerTimings}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder={'SATURDAY-SUNDAY (06:00 PM - 11:00 PM)'}
-                      required
-                    />
-                  </div>
+                <div className="admin-form-group">
+                  <label>Store Opening Hours</label>
+                  <textarea
+                    name="supermarketTimings"
+                    value={formData.supermarketTimings}
+                    onChange={handleChange}
+                    rows={3}
+                    placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
+                    required
+                  />
                 </div>
                 <div className="admin-form-group">
                   <label>Holiday Hours Note</label>
@@ -823,7 +795,7 @@ export const AdminSiteSettings = () => {
           {activeTab === 'footer' && (
             <div className="footer-settings-sections">
               <h3>Footer Details</h3>
-              <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '20px' }}>
+              <p style={{ color: '#302521', fontSize: '0.9rem', marginBottom: '20px' }}>
                 Manage every section of the site footer — brand, links, hours, contact, and legal links.
               </p>
 
@@ -838,14 +810,14 @@ export const AdminSiteSettings = () => {
                       <img
                         src={getImageUrl(formData.logo)}
                         alt="Logo preview"
-                        style={{ height: '80px', width: 'auto', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '6px', background: 'white' }}
+                        style={{ height: '80px', width: 'auto', border: '1px solid #F8F5EF', borderRadius: '8px', padding: '6px', background: 'white' }}
                       />
                     )}
                     <div className="image-upload-zone" style={{ flex: 1, minWidth: '200px', padding: '16px' }}>
                       <input type="file" accept={CMS_IMAGE_ACCEPT} id="footer-logo-file" onChange={handleLogoUpload} style={{ display: 'none' }} />
                       <label htmlFor="footer-logo-file" style={{ cursor: 'pointer', margin: 0 }}>
                         <FaUpload className="upload-icon" style={{ fontSize: '1.5rem', marginBottom: '4px' }} />
-                        <p style={{ fontSize: '0.8rem', color: '#64748b' }}>Upload footer logo (Max 2MB)</p>
+                        <p style={{ fontSize: '0.8rem', color: '#302521' }}>Upload footer logo (Max 2MB)</p>
                       </label>
                     </div>
                   </div>
@@ -937,7 +909,7 @@ export const AdminSiteSettings = () => {
                 </div>
                 <div className="admin-form-group row-split">
                   <div>
-                    <label>Supermarket Label</label>
+                    <label>Sai Batik Label</label>
                     <input
                       type="text"
                       value={formData.footerPage.supermarketLabel}
@@ -945,33 +917,13 @@ export const AdminSiteSettings = () => {
                     />
                   </div>
                   <div>
-                    <label>Supermarket Hours</label>
+                    <label>Sai Batik Hours</label>
                     <textarea
                       name="supermarketTimings"
                       value={formData.supermarketTimings}
                       onChange={handleChange}
                       rows={3}
                       placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                    />
-                  </div>
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Food Corner Label</label>
-                    <input
-                      type="text"
-                      value={formData.footerPage.foodCornerLabel}
-                      onChange={(e) => updateFooterPage('foodCornerLabel', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label>Food Corner Hours</label>
-                    <textarea
-                      name="foodCornerTimings"
-                      value={formData.foodCornerTimings}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder={'SATURDAY-SUNDAY (06:00 PM - 11:00 PM)'}
                     />
                   </div>
                 </div>

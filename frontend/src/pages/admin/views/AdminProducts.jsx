@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import { FaPlus, FaEdit, FaTrash, FaSearch, FaBoxOpen, FaStar, FaRegStar, FaSlidersH } from 'react-icons/fa';
 import productService from '../../../services/productService';
-import foodCornerCategoryService from '../../../services/foodCornerCategoryService';
 import { getImageUrl } from '../../../services/api';
 import { useToast } from '../../../context/ToastContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -10,13 +9,15 @@ import { formatCategoryName } from '../../../utils/formatCategoryName';
 import { invalidateDashboardStats } from '../../../utils/dashboardStatsRefresh';
 import { CMS_IMAGE_ACCEPT, rejectInvalidCmsImageFile } from '../../../utils/imageUploadValidation';
 
+const MAX_PRODUCTS_LIMIT = 100;
+const MAX_PRODUCT_IMAGE_BYTES = 2 * 1024 * 1024;
+const emptyColorVariant = () => ({ colorName: '', imageUrl: '' });
+
 export const AdminProducts = () => {
   const { isAdmin, isManager } = useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const isFoodCornerRoute = location.pathname.endsWith('/food-corner');
-  const resolveCatalogType = () =>
-    isFoodCornerRoute || searchParams.get('type') === 'food-corner' ? 'food-corner' : 'grocery';
+  const resolveCatalogType = () => 'grocery';
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [foodCornerCategories, setFoodCornerCategories] = useState([]);
@@ -48,9 +49,11 @@ export const AdminProducts = () => {
   const [formData, setFormData] = useState({
     productName: '',
     categoryId: '',
-    price: 0,
+    price: '',
     stockStatus: 'in_stock',
+    size: '',
     weightUnit: '',
+    colors: [emptyColorVariant()],
     imageUrl: '',
     productType: 'grocery',
     featuredProduct: false,
@@ -94,14 +97,13 @@ export const AdminProducts = () => {
     try {
       const prodData = await productService.getProducts({ admin: true });
 
-      const [catData, fcCatData] = await Promise.all([
+      const [catData] = await Promise.all([
         productService.getProductCategories('grocery'),
-        foodCornerCategoryService.getCategories({ public: true }),
       ]);
 
       setProducts(Array.isArray(prodData) ? prodData : []);
       setCategories(Array.isArray(catData) ? catData : []);
-      setFoodCornerCategories(Array.isArray(fcCatData) ? fcCatData : []);
+      setFoodCornerCategories([]);
     } catch (err) {
       console.error('Failed to load catalog details', err);
       addToast(err.response?.data?.message || 'Failed to load catalog details', 'error');
@@ -197,15 +199,21 @@ export const AdminProducts = () => {
       addToast('Only administrators can add products', 'error');
       return;
     }
+    if (products.length >= MAX_PRODUCTS_LIMIT) {
+      addToast(`Maximum limit of ${MAX_PRODUCTS_LIMIT} products reached. Delete an existing product first.`, 'error');
+      return;
+    }
     setEditingProduct(null);
-    const selectedProductType = typeFilter === 'food-corner' ? 'food-corner' : 'grocery';
+    const selectedProductType = 'grocery';
     const cats = await loadModalCategories(selectedProductType);
     setFormData({
       productName: '',
       categoryId: cats[0]?.categoryId || cats[0]?.id || '',
-      price: 0,
+      price: '',
       stockStatus: 'in_stock',
+      size: '',
       weightUnit: '',
+      colors: [emptyColorVariant()],
       imageUrl: '',
       productType: selectedProductType,
       featuredProduct: false,
@@ -265,7 +273,7 @@ export const AdminProducts = () => {
     }
 
     const directionLabel = adjustFormData.direction === 'increase' ? 'increase' : 'decrease';
-    const typeLabel = adjustFormData.adjustmentType === 'percentage' ? '%' : '€';
+    const typeLabel = adjustFormData.adjustmentType === 'percentage' ? '%' : ' LKR';
     const catName = getCategoryName(adjustFormData.categoryId, adjustFormData.productType);
     
     const confirmMessage = `Are you sure you want to ${directionLabel} the prices of all active products in category "${catName}" by ${adjustFormData.direction === 'increase' ? '+' : '-'}${val}${typeLabel}? This action cannot be undone.`;
@@ -301,14 +309,25 @@ export const AdminProducts = () => {
 
   const openEditModal = (product) => {
     const productType = mapProductType(product.productType || product.type);
+    const existingSize = product.size || product.weightUnit || product.weight || '';
+    const existingColors =
+      Array.isArray(product.colors) && product.colors.length > 0
+        ? product.colors.map((c) => ({
+            colorName: c.colorName || '',
+            imageUrl: c.imageUrl || '',
+          }))
+        : [{ colorName: '', imageUrl: product.imageUrl || product.image || '' }];
+
     setEditingProduct(product);
     setFormData({
       productName: product.productName || product.name || '',
       categoryId: resolveFormCategoryId(product, productType),
-      price: product.price || 0,
+      price: product.price != null ? product.price : '',
       stockStatus: product.stockStatus || (product.stock > 0 ? 'in_stock' : 'out_of_stock'),
-      weightUnit: product.weightUnit || product.weight || '',
-      imageUrl: product.imageUrl || product.image || '',
+      size: existingSize,
+      weightUnit: existingSize,
+      colors: existingColors,
+      imageUrl: product.imageUrl || product.image || existingColors[0]?.imageUrl || '',
       productType,
       featuredProduct: Boolean(product.showOnHomepage ?? product.featuredProduct ?? product.isFeatured),
       showOnHomepage: Boolean(product.showOnHomepage ?? product.featuredProduct ?? product.isFeatured),
@@ -344,21 +363,59 @@ export const AdminProducts = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
+  const handleColorFieldChange = (index, field, value) => {
+    setFormData((prev) => {
+      const nextColors = (prev.colors || []).map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item
+      );
+      return {
+        ...prev,
+        colors: nextColors,
+        imageUrl: nextColors[0]?.imageUrl || prev.imageUrl,
+      };
+    });
+  };
+
+  const addColorVariant = () => {
+    setFormData((prev) => ({
+      ...prev,
+      colors: [...(prev.colors || []), emptyColorVariant()],
+    }));
+  };
+
+  const removeColorVariant = (index) => {
+    setFormData((prev) => {
+      const filtered = (prev.colors || []).filter((_, idx) => idx !== index);
+      const nextColors = filtered.length > 0 ? filtered : [emptyColorVariant()];
+      return {
+        ...prev,
+        colors: nextColors,
+        imageUrl: nextColors[0]?.imageUrl || '',
+      };
+    });
+  };
+
+  const handleColorImageUpload = (index) => async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
+      addToast('Color product image size must not exceed 2MB', 'error');
+      e.target.value = '';
+      return;
+    }
     if (rejectInvalidCmsImageFile(file, (msg) => addToast(msg, 'error'), e.target)) return;
 
     const previewUrl = URL.createObjectURL(file);
-    setFormData((prev) => ({ ...prev, imageUrl: previewUrl }));
+    handleColorFieldChange(index, 'imageUrl', previewUrl);
 
     try {
       const uploadedUrl = await productService.uploadProductImage(file);
-      setFormData((prev) => ({ ...prev, imageUrl: uploadedUrl }));
-      addToast('Image uploaded successfully', 'success');
+      handleColorFieldChange(index, 'imageUrl', uploadedUrl);
+      addToast('Color image uploaded successfully', 'success');
     } catch (err) {
       console.error('Image upload failed', err);
-      addToast(err.response?.data?.message || 'Failed to upload image', 'error');
+      addToast(err.response?.data?.message || 'Failed to upload image (Max 2MB)', 'error');
+      handleColorFieldChange(index, 'imageUrl', '');
     }
   };
 
@@ -385,22 +442,40 @@ export const AdminProducts = () => {
       addToast('Only administrators can add products', 'error');
       return;
     }
+    if (!editingProduct && products.length >= MAX_PRODUCTS_LIMIT) {
+      addToast(`Maximum limit of ${MAX_PRODUCTS_LIMIT} products reached.`, 'error');
+      return;
+    }
     if (!formData.productName) {
       addToast('Product name is required', 'error');
       return;
     }
-    if (!formData.imageUrl?.trim() || formData.imageUrl.startsWith('blob:')) {
-      addToast('Please upload a product image before saving', 'error');
+    const validColors = (formData.colors || []).filter(
+      (c) => c.colorName?.trim() || c.imageUrl?.trim()
+    );
+    if (validColors.length === 0 || validColors.some((c) => !c.colorName?.trim() || !c.imageUrl?.trim())) {
+      addToast('Please provide a color name and upload a color image for each color variant', 'error');
       return;
     }
+    if (validColors.some((c) => c.imageUrl.startsWith('blob:'))) {
+      addToast('Please wait for color images to finish uploading', 'error');
+      return;
+    }
+
+    const submitPayload = {
+      ...formData,
+      colors: validColors,
+      imageUrl: validColors[0].imageUrl,
+      weightUnit: formData.size,
+    };
 
     setIsSubmitting(true);
     try {
       if (editingProduct) {
-        await productService.updateProduct(editingProduct.id, formData);
+        await productService.updateProduct(editingProduct.id, submitPayload);
         addToast('Product updated successfully', 'success');
       } else {
-        await productService.createProduct(formData);
+        await productService.createProduct(submitPayload);
         addToast('New product added successfully', 'success');
       }
       invalidateDashboardStats();
@@ -479,11 +554,19 @@ export const AdminProducts = () => {
           </p>
         </div>
         {isAdmin && (
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#302521' }}>
+              {products.length} / {MAX_PRODUCTS_LIMIT} products
+            </span>
             <button className="action-btn-secondary" onClick={openAdjustModal}>
               <FaSlidersH /> Adjust Prices
             </button>
-            <button className="action-btn-primary" onClick={openAddModal}>
+            <button
+              className="action-btn-primary"
+              onClick={openAddModal}
+              disabled={products.length >= MAX_PRODUCTS_LIMIT}
+              title={products.length >= MAX_PRODUCTS_LIMIT ? `Maximum limit of ${MAX_PRODUCTS_LIMIT} products reached` : 'Add Product'}
+            >
               <FaPlus /> Add Product
             </button>
           </div>
@@ -529,16 +612,6 @@ export const AdminProducts = () => {
         <div className="filter-group-admin">
           <select 
             className="filter-select-admin" 
-            value={typeFilter} 
-            disabled
-          >
-            <option value={typeFilter}>
-              {typeFilter === 'food-corner' ? 'Food Corner (Kitchen)' : 'Grocery (Supermarket)'}
-            </option>
-          </select>
-
-          <select 
-            className="filter-select-admin" 
             value={categoryFilter} 
             onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }}
           >
@@ -560,8 +633,8 @@ export const AdminProducts = () => {
       {/* Products Table */}
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-          <div style={{ height: '200px', background: '#cbd5e1' }}></div>
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+          <div style={{ height: '200px', background: '#F8F5EF' }}></div>
         </div>
       ) : paginatedProducts.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -570,7 +643,6 @@ export const AdminProducts = () => {
               <tr>
                 <th>Image</th>
                 <th>Product Name</th>
-                <th>Type</th>
                 <th>Category</th>
                 <th>Price</th>
                 <th>Stock / Availability</th>
@@ -593,23 +665,20 @@ export const AdminProducts = () => {
                   <td data-label="Product Name">
                     <div style={{ fontWeight: 600 }}>{prod.productName || prod.name}</div>
                     {(prod.weightUnit || prod.weight) && (
-                      <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{prod.weightUnit || prod.weight}</span>
+                      <span style={{ fontSize: '0.8rem', color: '#302521' }}>{prod.weightUnit || prod.weight}</span>
                     )}
                   </td>
-                  <td data-label="Type">
-                    <span style={{ fontSize: '0.8rem', background: mapProductType(prod.productType || prod.type) === 'food-corner' ? '#fef3c7' : '#dcfce7', color: mapProductType(prod.productType || prod.type) === 'food-corner' ? '#b45309' : '#15803d', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                      {mapProductType(prod.productType || prod.type) === 'food-corner' ? 'Food Corner' : 'Grocery'}
-                    </span>
-                  </td>
                   <td data-label="Category">{getCategoryName(prod.categoryId, prod.productType || prod.type)}</td>
-                  <td data-label="Price" style={{ fontWeight: 600 }}>€{(prod.price || 12.99).toFixed(2)}</td>
+                  <td data-label="Price" style={{ fontWeight: 600 }}>
+                    {prod.price != null ? `LKR ${Number(prod.price).toFixed(2)}` : '—'}
+                  </td>
                   <td data-label="Stock / Availability">
                     {mapProductType(prod.productType || prod.type) === 'food-corner' ? (
-                      <span style={{ fontSize: '0.85rem', color: '#475569' }}>
+                      <span style={{ fontSize: '0.85rem', color: '#302521' }}>
                         🕒 {prod.menuDisplayTiming || prod.displayTime || 'Always'}
                       </span>
                     ) : (
-                      <span style={{ color: (prod.stockStatus === 'in_stock' || prod.stock > 0) ? '#15803d' : '#b91c1c', fontWeight: 600 }}>
+                      <span style={{ color: (prod.stockStatus === 'in_stock' || prod.stock > 0) ? '#0e4765' : '#b91c1c', fontWeight: 600 }}>
                         {(prod.stockStatus === 'in_stock' || prod.stock > 0) ? 'In Stock' : 'Out of Stock'}
                       </span>
                     )}
@@ -710,157 +779,153 @@ export const AdminProducts = () => {
             <form onSubmit={handleSubmit}>
               <div className="modal-body">
                 <div className="admin-form-group">
-                  <label>Product Catalog Type</label>
-                  <select
-                    name="productType"
-                    value={formData.productType}
-                    onChange={handleChange}
-                    disabled={Boolean(editingProduct) && isManager}
-                  >
-                    <option value="grocery">Grocery (Supermarket Section)</option>
-                    <option value="food-corner">Food Corner (Kitchen Section)</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Product Name</label>
+                  <label>Product Name *</label>
                   <input 
                     type="text" 
                     name="productName" 
                     value={formData.productName} 
                     onChange={handleChange} 
-                    placeholder="e.g. Farm Fresh Apples" 
+                    placeholder="e.g. Handcrafted Silk Batik Saree" 
                     required 
                   />
                 </div>
 
                 <div className="admin-form-group row-split">
                   <div>
-                    <label>Category Section</label>
+                    <label>Category *</label>
                     <select name="categoryId" value={formData.categoryId} onChange={handleChange} required>
-                      {formData.productType !== 'food-corner' ? (
-                        categories.map((cat) => (
-                          <option key={cat.id || cat.categoryId} value={cat.categoryId || cat.id}>{formatCategoryName(cat.name || cat.categoryName)}</option>
-                        ))
-                      ) : (
-                        foodCornerCategories.map((cat) => (
-                          <option key={cat.id || cat.slug} value={cat.categoryId || cat.id || cat.slug}>
-                            {formatCategoryName(cat.categoryName || cat.name)}
-                          </option>
-                        ))
-                      )}
+                      {categories.map((cat) => (
+                        <option key={cat.id || cat.categoryId} value={cat.categoryId || cat.id}>
+                          {formatCategoryName(cat.name || cat.categoryName)}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
-                    <label>Price (€)</label>
+                    <label>Price (LKR) (Optional)</label>
                     <input 
                       type="number" 
                       step="0.01" 
+                      min="0"
                       name="price" 
                       value={formData.price} 
                       onChange={handleChange} 
-                      required 
+                      placeholder="Optional"
                     />
                   </div>
                 </div>
-
-                {formData.productType === 'grocery' ? (
-                  <div className="admin-form-group row-split">
-                    <div>
-                      <label>Stock Status</label>
-                      <select
-                        name="stockStatus"
-                        value={formData.stockStatus}
-                        onChange={handleChange}
-                        required
-                      >
-                        <option value="in_stock">In Stock</option>
-                        <option value="out_of_stock">Out of Stock</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label>Weight / Unit Size</label>
-                      <input 
-                        type="text" 
-                        name="weightUnit" 
-                        value={formData.weightUnit} 
-                        onChange={handleChange} 
-                        placeholder="e.g. 5KG or 1L" 
-                      />
-                    </div>
-                  </div>
-                ) : null}
-
-                {formData.productType === 'food-corner' && (
-                  <>
-                    <div className="admin-form-group">
-                      <label>Menu Display Timings</label>
-                      <input
-                        type="text"
-                        name="menuDisplayTiming"
-                        value={formData.menuDisplayTiming}
-                        onChange={handleChange}
-                        placeholder="06:00 PM - 10:00 PM"
-                      />
-                    </div>
-                    <div className="admin-form-group">
-                      <label>Description</label>
-                      <textarea
-                        name="description"
-                        value={formData.description}
-                        onChange={handleChange}
-                        rows={3}
-                        placeholder="Short description for the menu item"
-                      />
-                    </div>
-                  </>
-                )}
 
                 <div className="admin-form-group row-split">
                   <div>
-                    <label>Image URL</label>
+                    <label>Size</label>
                     <input 
                       type="text" 
-                      name="imageUrl" 
-                      value={formData.imageUrl} 
+                      name="size" 
+                      value={formData.size} 
                       onChange={handleChange} 
-                      placeholder="/uploads/products/..." 
-                      required 
+                      placeholder="e.g. S, M, L, XL or Free Size" 
                     />
                   </div>
                   <div>
-                    <label>Or Upload Product Image</label>
-                    <div className="image-upload-zone" style={{ padding: '8px' }}>
-                      <input 
-                        type="file" 
-                        accept={CMS_IMAGE_ACCEPT} 
-                        id="prod-file" 
-                        onChange={handleImageUpload} 
-                        style={{ display: 'none' }} 
-                      />
-                      <label htmlFor="prod-file" style={{ cursor: 'pointer', margin: 0 }}>
-                        <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--admin-sidebar-active)' }}>
-                          Browse Files
-                        </p>
-                      </label>
-                    </div>
+                    <label>Stock Status</label>
+                    <select
+                      name="stockStatus"
+                      value={formData.stockStatus}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="in_stock">In Stock</option>
+                      <option value="out_of_stock">Out of Stock</option>
+                    </select>
                   </div>
                 </div>
 
-                {formData.imageUrl && (
-                  <div className="upload-preview-container">
-                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Preview:</p>
-                    <img 
-                      src={formData.imageUrl.startsWith('blob:') ? formData.imageUrl : getImageUrl(formData.imageUrl)} 
-                      alt="Product Preview" 
-                      className="upload-preview-img"
-                      onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=800'; }}
-                    />
-                  </div>
-                )}
+                <div className="admin-form-group">
+                  <label>Description</label>
+                  <textarea
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows={3}
+                    placeholder="Describe fabric, batik motif, craftsmanship, and care details..."
+                  />
+                </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-checkbox-label" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 600, color: '#334155' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <label style={{ margin: 0 }}>Colors & Related Color Images * (Max 2MB per image)</label>
+                    <button
+                      type="button"
+                      className="action-btn-secondary"
+                      style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+                      onClick={addColorVariant}
+                    >
+                      <FaPlus /> Add Color
+                    </button>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {(formData.colors || []).map((variant, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 1fr auto auto',
+                          gap: '10px',
+                          alignItems: 'center',
+                          padding: '10px',
+                          border: '1px solid #F8F5EF',
+                          borderRadius: '8px',
+                          background: '#F8F5EF',
+                        }}
+                      >
+                        <input
+                          type="text"
+                          value={variant.colorName}
+                          onChange={(e) => handleColorFieldChange(idx, 'colorName', e.target.value)}
+                          placeholder="Color name (e.g. Indigo Blue)"
+                          required
+                        />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <input
+                            type="file"
+                            accept={CMS_IMAGE_ACCEPT}
+                            id={`prod-color-file-${idx}`}
+                            onChange={handleColorImageUpload(idx)}
+                            style={{ display: 'none' }}
+                          />
+                          <label
+                            htmlFor={`prod-color-file-${idx}`}
+                            className="action-btn-secondary"
+                            style={{ padding: '6px 12px', fontSize: '0.82rem', cursor: 'pointer', margin: 0, whiteSpace: 'nowrap' }}
+                          >
+                            Upload Image (≤2MB)
+                          </label>
+                          {variant.imageUrl && (
+                            <img
+                              src={variant.imageUrl.startsWith('blob:') ? variant.imageUrl : getImageUrl(variant.imageUrl)}
+                              alt={variant.colorName || 'Color preview'}
+                              style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #0e4765' }}
+                            />
+                          )}
+                        </div>
+                        {(formData.colors || []).length > 1 && (
+                          <button
+                            type="button"
+                            className="action-btn-danger"
+                            style={{ padding: '6px 10px' }}
+                            onClick={() => removeColorVariant(idx)}
+                            title="Remove color"
+                          >
+                            <FaTrash />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-checkbox-label" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontWeight: 600, color: '#302521' }}>
                     <input
                       type="checkbox"
                       name="showOnHomepage"
@@ -922,19 +987,6 @@ export const AdminProducts = () => {
                 </div>
 
                 <div className="admin-form-group">
-                  <label>Product Catalog Type</label>
-                  <select
-                    name="productType"
-                    value={adjustFormData.productType}
-                    onChange={handleAdjustChange}
-                    required
-                  >
-                    <option value="grocery">Grocery (Supermarket Section)</option>
-                    <option value="food-corner">Food Corner (Kitchen Section)</option>
-                  </select>
-                </div>
-
-                <div className="admin-form-group">
                   <label>Category Section</label>
                   <select 
                     name="categoryId" 
@@ -980,14 +1032,14 @@ export const AdminProducts = () => {
                       required
                     >
                       <option value="percentage">Percentage (%)</option>
-                      <option value="fixed">Fixed Amount (€)</option>
+                      <option value="fixed">Fixed Amount (LKR)</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="admin-form-group">
                   <label>
-                    Adjustment Value {adjustFormData.adjustmentType === 'percentage' ? '(%)' : '(€)'}
+                    Adjustment Value {adjustFormData.adjustmentType === 'percentage' ? '(%)' : '(LKR)'}
                   </label>
                   <input 
                     type="number" 

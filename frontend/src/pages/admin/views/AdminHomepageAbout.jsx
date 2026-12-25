@@ -10,7 +10,7 @@ import { CMS_IMAGE_ACCEPT, rejectInvalidCmsImageFile } from '../../../utils/imag
 const defaultForm = {
   id: null,
   useAboutUsPageContent: false,
-  sectionHeading: 'About Ins Wereld Winkel',
+  sectionHeading: 'About Sai Batik',
   shortDescription: '',
   buttonText: 'Learn More',
   buttonLink: '/about-us',
@@ -39,7 +39,7 @@ const ImageUploadField = ({ label, value, inputId, onUpload, disabled, isUploadi
               height: '120px',
               width: '180px',
               objectFit: 'cover',
-              border: '1px solid #cbd5e1',
+              border: '1px solid #F8F5EF',
               borderRadius: '8px',
             }}
           />
@@ -68,7 +68,7 @@ const ImageUploadField = ({ label, value, inputId, onUpload, disabled, isUploadi
             style={{ display: 'none' }}
           />
           <FaUpload className="upload-icon" style={{ fontSize: '1.5rem', marginBottom: '4px' }} />
-          <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+          <p style={{ fontSize: '0.8rem', color: '#302521', margin: 0 }}>
             {disabled
               ? 'Fields are synced from About Us CMS'
               : isUploading
@@ -231,7 +231,7 @@ const AdminHomepageAbout = () => {
             <span>
               <strong>Use About Us Page Content</strong>
               <br />
-              <span style={{ color: '#64748b', fontSize: '0.9rem' }}>
+              <span style={{ color: '#302521', fontSize: '0.9rem' }}>
                 When enabled, content is synced from the About Us CMS. Custom fields below are read-only.
               </span>
             </span>
@@ -246,11 +246,11 @@ const AdminHomepageAbout = () => {
               gap: '12px',
               alignItems: 'flex-start',
               padding: '14px 16px',
-              background: '#eff6ff',
+              background: '#F8F5EF',
               border: '1px solid #bfdbfe',
               borderRadius: '10px',
               marginBottom: '24px',
-              color: '#1e40af',
+              color: '#0e4765',
             }}
           >
             <FaInfoCircle style={{ marginTop: '3px', flexShrink: 0 }} />
@@ -258,7 +258,7 @@ const AdminHomepageAbout = () => {
               <strong>Content is synced from About Us CMS.</strong>
               <p style={{ margin: '6px 0 0', fontSize: '0.9rem' }}>
                 Edit hero title, description, and image in{' '}
-                <Link to="/admin/dashboard/about-us" style={{ color: '#1d4ed8', fontWeight: 600 }}>
+                <Link to="/admin/dashboard/about-us" style={{ color: '#0e4765', fontWeight: 600 }}>
                   About Us Management
                 </Link>
                 .
@@ -276,7 +276,7 @@ const AdminHomepageAbout = () => {
               type="text"
               value={formData.sectionHeading}
               onChange={(e) => updateField('sectionHeading', e.target.value)}
-              placeholder="About Ins Wereld Winkel"
+              placeholder="About Sai Batik"
               disabled={fieldsDisabled}
               maxLength={100}
               required={!fieldsDisabled}
@@ -348,7 +348,7 @@ const AdminHomepageAbout = () => {
         {preview && (
           <div className="settings-subsection" style={{ marginTop: '8px', marginBottom: 0 }}>
             <h4>Live Preview</h4>
-            <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '20px', border: '1px solid #e2e8f0' }}>
+            <div style={{ background: '#F8F5EF', borderRadius: '12px', padding: '20px', border: '1px solid #F8F5EF' }}>
               {preview.aboutImage ? (
                 <img
                   src={getImageUrl(preview.aboutImage)}
@@ -357,11 +357,11 @@ const AdminHomepageAbout = () => {
                 />
               ) : null}
               <p style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '8px' }}>{preview.sectionHeading}</p>
-              <p style={{ color: '#475569', marginBottom: '12px' }}>{preview.shortDescription}</p>
-              <p style={{ margin: 0, color: '#64748b', fontSize: '0.9rem' }}>
+              <p style={{ color: '#302521', marginBottom: '12px' }}>{preview.shortDescription}</p>
+              <p style={{ margin: 0, color: '#302521', fontSize: '0.9rem' }}>
                 Button: {preview.buttonText} → {preview.buttonLink}
               </p>
-              <p style={{ margin: '8px 0 0', color: '#64748b', fontSize: '0.85rem' }}>
+              <p style={{ margin: '8px 0 0', color: '#302521', fontSize: '0.85rem' }}>
                 Status: {formData.status}
               </p>
             </div>

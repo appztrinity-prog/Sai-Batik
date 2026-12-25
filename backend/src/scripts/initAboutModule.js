@@ -1,20 +1,20 @@
 import dotenv from 'dotenv';
-import connectMongo, { disconnectMongo } from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import { migrateFromLegacyIfNeeded } from '../services/aboutModuleService.js';
 
 dotenv.config();
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
   await migrateFromLegacyIfNeeded();
   console.log('About module collections initialized / migrated.');
-  await disconnectMongo();
+  disconnectSqlite();
 };
 
 run().catch(async (err) => {
   console.error(err);
   try {
-    await disconnectMongo();
+    disconnectSqlite();
   } catch {
     // ignore
   }

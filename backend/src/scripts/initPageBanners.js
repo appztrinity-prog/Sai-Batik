@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import { seedPageBanners } from '../migrations/migratePageBanners.js';
 
 dotenv.config();
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
   await seedPageBanners();
   process.exit(0);
 };

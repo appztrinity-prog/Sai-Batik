@@ -3,54 +3,30 @@ import Banner, { BANNER_PAGE_TYPES, normalizePageType } from '../models/Banner.j
 const defaults = [
   {
     pageType: 'home',
-    badgeText: 'BETTER LIVING',
-    title: 'Fresh Products',
-    highlightedTitle: 'Better Living',
-    description: 'Your one-stop supermarket for quality products and great offers.',
-    buttonText: 'EXPLORE PRODUCTS',
+    badgeText: 'TRADITIONAL ARTISTRY',
+    title: 'Sri Lankan',
+    highlightedTitle: 'Batik Fashion',
+    description: 'Handcrafted Sri Lankan batik fashion and traditional artistry, woven with timeless heritage.',
+    buttonText: 'EXPLORE COLLECTIONS',
     buttonUrl: '/products',
     backgroundImage: '/images/home-banner-produce.jpg',
     sideCardTitle: 'Open Time',
     sideCardDescription: '',
     sideCardIcon: 'clock',
-    overlayColor: '#0f172a',
+    overlayColor: '#0e4765',
     overlayOpacity: 0.35,
     displayOrder: 0,
     isActive: true,
   },
   {
     pageType: 'products',
-    badgeText: 'OUR STORE',
-    title: 'Our',
-    highlightedTitle: 'Products',
-    description: 'Browse fresh groceries, beverages, spices, frozen foods and daily essentials.',
+    badgeText: 'OUR COLLECTIONS',
+    title: 'Batik',
+    highlightedTitle: 'Collections',
+    description: 'Explore handcrafted Sri Lankan batik sarees, shirts, dresses, sarongs, and traditional artisanal textiles.',
     backgroundImage: '/images/products-hero-banner.png',
     overlayColor: '#000000',
     overlayOpacity: 0.5,
-    displayOrder: 0,
-    isActive: true,
-  },
-  {
-    pageType: 'foodcorner',
-    badgeText: 'FOOD CORNER',
-    title: 'Enjoy Delicious',
-    highlightedTitle: 'Food Corner',
-    description: 'Freshly prepared meals, snacks and beverages made daily.',
-    backgroundImage: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f172a',
-    overlayOpacity: 0.45,
-    displayOrder: 0,
-    isActive: true,
-  },
-  {
-    pageType: 'vacancies',
-    badgeText: 'JOIN OUR TEAM',
-    title: 'Join Our Team',
-    highlightedTitle: '',
-    description: 'Build your career with Ins Wereld Winkel.',
-    backgroundImage: 'https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&q=80&w=2000',
-    overlayColor: '#0f172a',
-    overlayOpacity: 0.55,
     displayOrder: 0,
     isActive: true,
   },
@@ -81,42 +57,24 @@ const defaults = [
 ];
 
 const migrateLegacyFields = async () => {
-  const docs = await Banner.collection.find({ deletedAt: null }).toArray();
+  const docs = await Banner.find({ deletedAt: null });
   let migrated = 0;
 
   for (const doc of docs) {
     const updates = {};
 
     if (!doc.pageType) {
-      updates.pageType = normalizePageType(doc.pageName || doc.pageType);
+      updates.pageType = normalizePageType(doc.pageType);
     }
     if (!doc.title) {
-      updates.title = doc.mainHeading || doc.title || '';
-    }
-    if (!doc.highlightedTitle && doc.highlightText) {
-      updates.highlightedTitle = doc.highlightText;
+      updates.title = doc.title || '';
     }
     if (!doc.backgroundImage) {
-      updates.backgroundImage = doc.image || doc.backgroundImage || '';
-    }
-    if (!doc.buttonText && doc.button1Text) {
-      updates.buttonText = doc.button1Text;
-    }
-    if (!doc.buttonUrl && doc.button1Url) {
-      updates.buttonUrl = doc.button1Url;
-    }
-    if (doc.sideCardTitle === undefined) {
-      updates.sideCardTitle = doc.sideCardTitle || '';
-    }
-    if (doc.sideCardDescription === undefined) {
-      updates.sideCardDescription = doc.sideCardDescription || '';
-    }
-    if (doc.sideCardIcon === undefined) {
-      updates.sideCardIcon = doc.sideCardIcon || '';
+      updates.backgroundImage = doc.backgroundImage || '';
     }
 
     if (Object.keys(updates).length) {
-      await Banner.collection.updateOne({ _id: doc._id }, { $set: updates });
+      await Banner.findByIdAndUpdate(doc._id, { $set: updates });
       migrated += 1;
     }
   }
@@ -135,13 +93,6 @@ export const seedPageBanners = async () => {
       deletedAt: null,
     });
     if (existing) continue;
-
-    const legacyPageName = banner.pageType === 'foodcorner' ? 'food-corner' : banner.pageType;
-    const legacyExisting = await Banner.findOne({
-      pageName: legacyPageName,
-      deletedAt: null,
-    });
-    if (legacyExisting) continue;
 
     await Banner.create(banner);
     console.log(`[Banners] Seeded default banner for: ${banner.pageType}`);

@@ -1,139 +1,8 @@
-import mongoose from 'mongoose';
-
-const whatWeOfferSchema = new mongoose.Schema(
-  {
-    categoryName: { type: String, required: true, trim: true },
-    description: { type: String, default: '', trim: true },
-    imageUrl: { type: String, default: '' },
-    displayOrder: { type: Number, default: 0 },
-    isActive: { type: Boolean, default: true },
-    isDeleted: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-const statisticSchema = new mongoose.Schema(
-  {
-    value: { type: Number, default: 0 },
-    suffix: { type: String, default: '', trim: true },
-    label: { type: String, default: '', trim: true },
-    icon: { type: String, default: 'FiUsers', trim: true },
-    displayOrder: { type: Number, default: 0 },
-    isActive: { type: Boolean, default: true },
-    isDeleted: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-const storyTimelineSchema = new mongoose.Schema(
-  {
-    marker: { type: String, required: true, trim: true },
-    title: { type: String, required: true, trim: true },
-    description: { type: String, default: '', trim: true },
-    icon: { type: String, default: 'FiCalendar', trim: true },
-    displayOrder: { type: Number, default: 0 },
-    isActive: { type: Boolean, default: true },
-    isDeleted: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-const mvpCardSchema = new mongoose.Schema(
-  {
-    title: { type: String, required: true, trim: true },
-    icon: { type: String, default: 'FiTarget', trim: true },
-    description: { type: String, default: '' },
-    displayOrder: { type: Number, default: 0 },
-    isActive: { type: Boolean, default: true },
-    isDeleted: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-const homepageAboutSectionSchema = new mongoose.Schema(
-  {
-    buttonText: { type: String, default: 'Learn More', trim: true },
-    features: { type: [String], default: [] },
-    image: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
-const heroSectionSchema = new mongoose.Schema(
-  {
-    eyebrowTag: { type: String, default: '', trim: true },
-    pageHeading: { type: String, default: '', trim: true },
-    highlightedWord: { type: String, default: '', trim: true },
-    description: { type: String, default: '' },
-    descriptionParagraphs: { type: [String], default: [] },
-    button1Text: { type: String, default: 'Explore Products', trim: true },
-    button1Url: { type: String, default: '/products', trim: true },
-    button2Text: { type: String, default: 'Contact Us', trim: true },
-    button2Url: { type: String, default: '/contact', trim: true },
-    imageBadgeText: { type: String, default: '', trim: true },
-    heroImage: { type: String, default: '' },
-    displayOrder: { type: Number, default: 1 },
-    isActive: { type: Boolean, default: true },
-  },
-  { _id: false }
-);
-
-const storySectionSchema = new mongoose.Schema(
-  {
-    title: { type: String, default: '', trim: true },
-    description: { type: String, default: '' },
-    image: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
-const missionVisionPromiseSchema = new mongoose.Schema(
-  {
-    missionTitle: { type: String, default: '', trim: true },
-    missionDescription: { type: String, default: '' },
-    visionTitle: { type: String, default: '', trim: true },
-    visionDescription: { type: String, default: '' },
-    promiseTitle: { type: String, default: '', trim: true },
-    promiseDescription: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
-const ownerDetailsSchema = new mongoose.Schema(
-  {
-    ownerPhoto: { type: String, default: '' },
-    ownerName: { type: String, default: '', trim: true },
-    designation: { type: String, default: '', trim: true },
-    phoneNumber: { type: String, default: '', trim: true },
-    location: { type: String, default: '', trim: true },
-    badgeText: { type: String, default: '', trim: true },
-    ownerQuote: { type: String, default: '' },
-    sinceYear: { type: String, default: '2022', trim: true },
-    experienceText: { type: String, default: '5+ Years Serving Community', trim: true },
-    isActive: { type: Boolean, default: true },
-  },
-  { _id: false }
-);
-
-const aboutUsCmsSchema = new mongoose.Schema(
-  {
-    homepageShortDescription: { type: String, default: '' },
-    homepageAboutSection: { type: homepageAboutSectionSchema, default: () => ({}) },
-    heroSection: { type: heroSectionSchema, default: () => ({}) },
-    storySection: { type: storySectionSchema, default: () => ({}) },
-    storyTimeline: { type: [storyTimelineSchema], default: [] },
-    missionVisionPromise: { type: missionVisionPromiseSchema, default: () => ({}) },
-    mvpCards: { type: [mvpCardSchema], default: [] },
-    whatWeOffer: { type: [whatWeOfferSchema], default: [] },
-    statistics: { type: [statisticSchema], default: [] },
-    ownerDetails: { type: ownerDetailsSchema, default: () => ({}) },
-  },
-  { timestamps: true }
-);
+import BaseModel from '../db/BaseModel.js';
 
 export const getDefaultAboutCMS = () => ({
   homepageShortDescription:
-    'Since opening in July 2022, Wins Wereld Winkel has been serving the customers with quality groceries, fresh produce, and delicious homemade takeaway food. We offer a wide range of Asian, African, Arabic, and international products, ensuring our customers find everything they need under one roof.',
+    'Since opening in July 2022, Sai Batik has been serving the customers with quality groceries, fresh produce, and delicious homemade takeaway food. We offer a wide range of Asian, African, Arabic, and international products, ensuring our customers find everything they need under one roof.',
   homepageAboutSection: {
     buttonText: 'Learn More',
     features: [
@@ -146,13 +15,13 @@ export const getDefaultAboutCMS = () => ({
       'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&q=80&w=1200',
   },
   heroSection: {
-    eyebrowTag: 'ABOUT WINS WERELD WINKEL',
+    eyebrowTag: 'ABOUT Sai Batik',
     pageHeading: 'Your Trusted International Supermarket & Food Corner in',
     highlightedWord: 'Hilversum',
     description:
-      'Founded in July 2022, Wins Wereld Winkel has become a trusted destination for quality groceries, fresh produce, and delicious takeaway food in Hilversum. We serve our community with international products, affordable prices, and friendly service.',
+      'Founded in July 2022, Sai Batik has become a trusted destination for quality groceries, fresh produce, and delicious takeaway food in Hilversum. We serve our community with international products, affordable prices, and friendly service.',
     descriptionParagraphs: [
-      'Founded in July 2022, Wins Wereld Winkel has become a trusted destination for quality groceries, fresh produce, and delicious takeaway food in Hilversum.',
+      'Founded in July 2022, Sai Batik has become a trusted destination for quality groceries, fresh produce, and delicious takeaway food in Hilversum.',
       'We bring together international products from Asia, Africa, and Arabic countries — giving our community one place to shop for everyday essentials and specialty items.',
       'Our Food Corner serves freshly prepared meals and snacks, while our supermarket shelves stay stocked with affordable, high-quality products.',
       'Every visit is built around friendly service, fair prices, and a welcoming atmosphere for families and neighbours across Hilversum.',
@@ -178,7 +47,7 @@ export const getDefaultAboutCMS = () => ({
       marker: 'July 2022',
       title: 'Store Founded',
       description:
-        'Wins Wereld Winkel opened in Hilversum with a vision to bring quality groceries and global products under one roof.',
+        'Sai Batik opened in Hilversum with a vision to bring quality groceries and global products under one roof.',
       icon: 'FiCalendar',
       displayOrder: 1,
       isActive: true,
@@ -303,7 +172,6 @@ export const getDefaultAboutCMS = () => ({
   },
 });
 
-/** Migrate legacy flat documents to nested AboutUsCMS shape. */
 export const migrateLegacyAboutDoc = (raw) => {
   if (!raw) return null;
 
@@ -380,7 +248,7 @@ export const migrateLegacyAboutDoc = (raw) => {
   };
 };
 
-const LEGACY_FIELDS = [
+export const LEGACY_FIELDS = [
   'homepageDescription',
   'pageHeading',
   'heroEyebrow',
@@ -400,7 +268,20 @@ const LEGACY_FIELDS = [
   'stats',
 ];
 
-const AboutUsCMS = mongoose.model('AboutUsCMS', aboutUsCmsSchema, 'aboutus');
+const AboutUsCMS = new BaseModel({
+  tableName: 'aboutus',
+  fields: {
+    homepageShortDescription: { type: 'string', default: '' },
+    homepageAboutSection: { type: 'json', default: () => ({}) },
+    heroSection: { type: 'json', default: () => ({}) },
+    storySection: { type: 'json', default: () => ({}) },
+    storyTimeline: { type: 'json', default: () => [] },
+    missionVisionPromise: { type: 'json', default: () => ({}) },
+    mvpCards: { type: 'json', default: () => [] },
+    whatWeOffer: { type: 'json', default: () => [] },
+    statistics: { type: 'json', default: () => [] },
+    ownerDetails: { type: 'json', default: () => ({}) },
+  },
+});
 
-export { LEGACY_FIELDS };
 export default AboutUsCMS;

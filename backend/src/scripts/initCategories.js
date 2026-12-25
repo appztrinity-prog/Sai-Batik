@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
 import { catalogCategories } from '../constants/catalogCategories.js';
@@ -15,7 +15,7 @@ const legacySlugMap = {
 };
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
   for (const item of catalogCategories) {
     await Category.findOneAndUpdate(

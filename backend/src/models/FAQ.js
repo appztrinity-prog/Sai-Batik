@@ -1,64 +1,26 @@
-import mongoose from 'mongoose';
+import BaseModel from '../db/BaseModel.js';
 
 const STATUS_TYPES = ['active', 'inactive', 'deleted'];
 
-const faqSchema = new mongoose.Schema(
-  {
-    displayOrder: {
-      type: Number,
-      default: 0,
-      index: true,
-    },
-    question: {
-      type: String,
-      required: [true, 'Question is required'],
-      trim: true,
-      minlength: 5,
-      maxlength: 300,
-    },
-    answer: {
-      type: String,
-      required: [true, 'Answer is required'],
-      trim: true,
-      minlength: 10,
-      maxlength: 5000,
-    },
-    status: {
-      type: String,
-      enum: STATUS_TYPES,
-      default: 'active',
-      index: true,
-    },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    // Legacy alias kept in sync via pre-save
-    order: { type: Number, default: 0 },
+const FAQ = new BaseModel({
+  tableName: 'faqs',
+  fields: {
+    displayOrder: { type: 'number', default: 0 },
+    question: { type: 'string', required: [true, 'Question is required'], trim: true },
+    answer: { type: 'string', required: [true, 'Answer is required'], trim: true },
+    status: { type: 'string', enum: STATUS_TYPES, default: 'active' },
+    createdBy: { type: 'string', default: null },
+    updatedBy: { type: 'string', default: null },
+    order: { type: 'number', default: 0 },
   },
-  {
-    timestamps: true,
-    collection: 'faqs',
-  }
-);
-
-faqSchema.index({ displayOrder: 1, createdAt: 1 });
-faqSchema.index({ question: 'text', answer: 'text' });
-
-faqSchema.pre('save', function preSave(next) {
-  if (this.displayOrder !== undefined && this.displayOrder !== null) {
-    this.order = this.displayOrder;
-  } else if (this.order !== undefined && this.order !== null) {
-    this.displayOrder = this.order;
-  }
-  next();
+  preSave(doc) {
+    if (doc.displayOrder !== undefined && doc.displayOrder !== null) {
+      doc.order = doc.displayOrder;
+    } else if (doc.order !== undefined && doc.order !== null) {
+      doc.displayOrder = doc.order;
+    }
+  },
 });
-
-const FAQ = mongoose.model('FAQ', faqSchema);
 
 export { STATUS_TYPES };
 export default FAQ;

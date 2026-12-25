@@ -204,7 +204,7 @@ export const AdminProfile = () => {
 
   const securityBadgeStyle =
     securityStatus === 'Authenticated'
-      ? { background: '#dcfce7', color: '#15803d' }
+      ? { background: '#F8F5EF', color: '#0e4765', border: '1px solid #e69f2e' }
       : { background: '#fee2e2', color: '#b91c1c' };
 
   return (
@@ -212,7 +212,7 @@ export const AdminProfile = () => {
       <div className="dashboard-panel">
         <h3 className="panel-title">My Account Profile</h3>
         {loadingProfile ? (
-          <div style={{ padding: '24px 0', color: '#64748b' }}>Loading profile...</div>
+          <div style={{ padding: '24px 0', color: '#302521' }}>Loading profile...</div>
         ) : (
           <form onSubmit={handleProfileSubmit} style={{ padding: '8px 0' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
@@ -221,7 +221,7 @@ export const AdminProfile = () => {
                   width: '64px',
                   height: '64px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+                  background: 'linear-gradient(135deg, #0e4765 0%, #0e4765 100%)',
                   color: 'white',
                   fontSize: '1.75rem',
                   fontWeight: 800,
@@ -233,8 +233,8 @@ export const AdminProfile = () => {
                 {fullName.charAt(0).toUpperCase()}
               </div>
               <div>
-                <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a' }}>{fullName}</h4>
-                <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>
+                <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#302521' }}>{fullName}</h4>
+                <span style={{ fontSize: '0.85rem', color: '#302521', fontWeight: 600 }}>
                   Role Access: {role}
                 </span>
               </div>
@@ -266,7 +266,7 @@ export const AdminProfile = () => {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', marginBottom: '4px' }}>
+                <span style={{ display: 'block', fontSize: '0.8rem', color: '#302521', fontWeight: 600, textTransform: 'uppercase', marginBottom: '4px' }}>
                   Account Status
                 </span>
                 <span style={{ fontSize: '0.85rem', background: '#e0f2fe', color: '#0369a1', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
@@ -275,7 +275,7 @@ export const AdminProfile = () => {
               </div>
 
               <div style={{ marginBottom: '24px' }}>
-                <span style={{ display: 'block', fontSize: '0.8rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', marginBottom: '4px' }}>
+                <span style={{ display: 'block', fontSize: '0.8rem', color: '#302521', fontWeight: 600, textTransform: 'uppercase', marginBottom: '4px' }}>
                   Security Status
                 </span>
                 <span style={{ fontSize: '0.85rem', padding: '2px 8px', borderRadius: '4px', fontWeight: 600, ...securityBadgeStyle }}>
@@ -388,10 +388,10 @@ export const AdminProfile = () => {
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
             }}
           >
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', marginBottom: '12px', marginTop: 0 }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#302521', marginBottom: '12px', marginTop: 0 }}>
               Verify Your New Email
             </h3>
-            <p style={{ fontSize: '0.9rem', color: '#64748b', marginBottom: '20px', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.9rem', color: '#302521', marginBottom: '20px', lineHeight: 1.5 }}>
               A 6-digit verification code has been sent to <strong>{pendingEmail}</strong>. Please enter it below to complete the change.
             </p>
 
@@ -399,7 +399,7 @@ export const AdminProfile = () => {
 
             <form onSubmit={handleOtpVerify}>
               <div className="admin-form-group" style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 700, color: '#302521', display: 'block', marginBottom: '6px' }}>
                   Verification Code (6-digits)
                 </label>
                 <input
@@ -414,7 +414,7 @@ export const AdminProfile = () => {
                     fontSize: '1.5rem',
                     fontWeight: 700,
                     padding: '8px',
-                    borderColor: '#cbd5e1',
+                    borderColor: '#F8F5EF',
                   }}
                   required
                 />

@@ -8,7 +8,7 @@ import { signToken } from '../utils/jwt.js';
 import { MANAGER_PERMISSIONS } from '../constants/managerPermissions.js';
 import * as managerService from './managerService.js';
 import { sendPasswordResetEmail } from './emailService.js';
-import { getSmtpConfigurationError, isSmtpConfigured, logSmtpRuntimeDiagnostics } from '../config/smtp.js';
+import { getEmailConfigurationError, isEmailConfigured, logEmailRuntimeDiagnostics } from '../config/brevo.js';
 import { validatePasswordStrength } from '../utils/passwordPolicy.js';
 
 const RESET_TOKEN_EXPIRY_MS = 60 * 60 * 1000; // 1 hour
@@ -326,7 +326,7 @@ export const requestPasswordReset = async (email) => {
   if (!emailResult.sent) {
     await clearResetToken(accountInfo.accountModel, accountInfo.accountId);
 
-    logSmtpRuntimeDiagnostics('forgot-password');
+    logEmailRuntimeDiagnostics('forgot-password');
 
     if (process.env.NODE_ENV !== 'production') {
       console.warn('[auth] Password reset email not sent. Reset URL for testing:');
@@ -335,17 +335,17 @@ export const requestPasswordReset = async (email) => {
 
     let errorMessage = 'Password reset email could not be sent. Please try again later.';
 
-    if (!isSmtpConfigured() || emailResult.missingVars?.length) {
+    if (!isEmailConfigured() || emailResult.missingVars?.length) {
       const missing = emailResult.missingVars?.length
         ? emailResult.missingVars
-        : getSmtpConfigurationError()?.missingVars || [];
+        : getEmailConfigurationError()?.missingVars || [];
       errorMessage =
-        getSmtpConfigurationError()?.message ||
+        getEmailConfigurationError()?.message ||
         `Password reset email could not be sent. Set ${missing.join(', ')} in backend/.env and restart the server.`;
-      console.error(`[auth] SMTP not configured for forgot-password. Missing: ${missing.join(', ')}`);
+      console.error(`[auth] Brevo Email API not configured for forgot-password. Missing: ${missing.join(', ')}`);
     } else if (emailResult.error) {
       errorMessage = `Password reset email could not be sent: ${emailResult.error}`;
-      console.error(`[auth] SMTP send failed for ${normalizedEmail}: ${emailResult.error}`);
+      console.error(`[auth] Brevo send failed for ${normalizedEmail}: ${emailResult.error}`);
     }
 
     const error = new Error(errorMessage);

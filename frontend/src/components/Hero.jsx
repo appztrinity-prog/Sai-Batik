@@ -7,6 +7,7 @@ import { useCMS } from '../context/CMSContext';
 import bannerService from '../services/bannerService';
 import { getImageUrl } from '../services/api';
 import BusinessHoursDisplay from './BusinessHoursDisplay';
+import { HeroBatikArtifacts } from './BatikAnimatedArtifacts';
 import './Hero.css';
 
 const Hero = () => {
@@ -63,7 +64,6 @@ const Hero = () => {
   const secondaryLabel = bannerData.button2Text;
   const secondaryLink = bannerData.button2Url;
   const supermarketHours = cmsData?.supermarketTimings ?? '';
-  const foodCornerHours = cmsData?.foodCornerTimings ?? '';
   const hoursLoading = cmsLoading;
 
   return (
@@ -73,6 +73,7 @@ const Hero = () => {
       style={bgImage ? { '--hero-photo': `url('${bgImage}')` } : undefined}
     >
       <div className="hero-overlay" style={getBannerOverlayStyle(bannerData)} />
+      <HeroBatikArtifacts />
       <div className="hero-content">
         <div className="hero-text left-hero-card">
             <h1 className="hero-title">
@@ -96,7 +97,7 @@ const Hero = () => {
                 <button
                   type="button"
                   className="btn-secondary btn-large hero-btn"
-                  onClick={() => navigate(secondaryLink || '/food-corner')}
+                  onClick={() => navigate(secondaryLink || '/offers')}
                 >
                   <span>{secondaryLabel}</span>
                   <FaArrowRight aria-hidden="true" />
@@ -117,18 +118,8 @@ const Hero = () => {
                 <FaShoppingBasket />
               </div>
               <div className="timing-content">
-                <span className="timing-label">Supermarket</span>
+                <span className="timing-label">Boutique Hours</span>
                 <BusinessHoursDisplay value={supermarketHours} loading={hoursLoading} />
-              </div>
-            </div>
-            <div className="timing-divider" />
-            <div className="timing-item">
-              <div className="timing-icon-wrap food-corner">
-                <FaUtensils />
-              </div>
-              <div className="timing-content">
-                <span className="timing-label">Food Corner</span>
-                <BusinessHoursDisplay value={foodCornerHours} loading={hoursLoading} />
               </div>
             </div>
           </div>

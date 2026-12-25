@@ -35,7 +35,7 @@ export const CMSProvider = ({ children }) => {
     setCmsData({
       ...safeHome,
       ...safeFooter,
-      storeName: siteSettings?.storeName || safeHome.storeName || 'Wins Wereld Winkel',
+      storeName: siteSettings?.storeName || safeHome.storeName || 'Sai Batik',
       logo: siteSettings?.storeLogo || safeHome.logo || safeFooter.logo || '/logo.png',
       address: siteSettings?.physicalAddress || safeFooter.address,
       supermarketTimings:

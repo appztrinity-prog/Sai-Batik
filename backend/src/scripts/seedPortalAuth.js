@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import connectMongo, { disconnectMongo } from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import Admin from '../models/Admin.js';
 import ManagerAccount from '../models/ManagerAccount.js';
 import User from '../models/User.js';
@@ -42,7 +42,7 @@ const upsertAccount = async (Model, defaults) => {
 
 const seedPortalAuth = async () => {
   try {
-    await connectMongo();
+    connectSqlite();
     console.log('Database connected successfully for portal auth seeding.');
 
     await upsertAccount(Admin, DEFAULT_ADMIN);
@@ -66,12 +66,12 @@ const seedPortalAuth = async () => {
     console.log(`Admin   -> ${DEFAULT_ADMIN.email} / ${DEFAULT_ADMIN.password}`);
     console.log(`Manager -> ${DEFAULT_MANAGER.email} / ${DEFAULT_MANAGER.password}`);
 
-    await disconnectMongo();
+    disconnectSqlite();
     process.exit(0);
   } catch (error) {
     console.error(`Seeding error: ${error.message}`);
     try {
-      await disconnectMongo();
+      disconnectSqlite();
     } catch {
       // ignore disconnect errors during failure cleanup
     }

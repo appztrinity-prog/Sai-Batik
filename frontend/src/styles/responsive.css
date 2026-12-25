@@ -223,7 +223,7 @@ iframe {
   .hero,
   .hero-loading {
     height: auto;
-    min-height: 520px;
+    min-height: 560px;
     margin-top: 80px;
     padding: 36px 0;
   }
@@ -693,7 +693,7 @@ iframe {
   .admin-table td[data-label]::before {
     content: attr(data-label);
     font-weight: 600;
-    color: var(--admin-text-sub, #64748b);
+    color: var(--admin-text-sub, var(--color-text-secondary));
     display: block;
     margin-bottom: 4px;
     font-size: 0.75rem;
@@ -715,7 +715,7 @@ iframe {
   .admin-table:has(td[data-label]) tr {
     display: block;
     background: #fff;
-    border: 1px solid var(--admin-border, #e2e8f0);
+    border: 1px solid var(--admin-border, var(--color-border));
     border-radius: 12px;
     padding: 12px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);

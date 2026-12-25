@@ -267,8 +267,8 @@ export const AdminFaqs = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-          <div style={{ height: '150px', background: '#cbd5e1' }}></div>
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+          <div style={{ height: '150px', background: '#F8F5EF' }}></div>
         </div>
       ) : faqs.length > 0 ? (
         <div className="table-responsive-wrapper">

@@ -2,13 +2,11 @@ import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   FaWhatsapp, FaTags, FaArrowRight, FaRegClock, FaExclamationTriangle, FaRedo, FaSearch,
-  FaUtensils, FaShoppingCart, FaFacebookF,
+  FaUtensils, FaShoppingCart,
 } from 'react-icons/fa';
 import offerService from '../services/offerService';
 import { getImageUrl } from '../services/api';
 import { useEnquiry } from '../context/EnquiryContext';
-import OfferSeoHead from '../components/OfferSeoHead';
-import { buildOfferShareUrl } from '../utils/offerShareMeta';
 import './OffersPage.css';
 
 const FALLBACK_IMAGE =
@@ -17,7 +15,6 @@ const FALLBACK_IMAGE =
 const DEPARTMENT_OPTIONS = [
   { value: 'all', label: 'All Offers' },
   { value: 'Supermarket', label: 'Supermarket' },
-  { value: 'Food Corner', label: 'Food Corner' },
 ];
 
 const SORT_OPTIONS = [
@@ -97,7 +94,7 @@ const getDiscountLabel = (offer) => {
     case 'percentage':
       return `${num % 1 === 0 ? num : num.toFixed(2)}% OFF`;
     case 'flat':
-      return `€${num.toFixed(2)} OFF`;
+      return `LKR ${num.toFixed(2)} OFF`;
     default:
       return null;
   }
@@ -118,7 +115,7 @@ const SmartButton = ({ link, className, children }) => {
   return <a href={target} className={className} target="_blank" rel="noreferrer">{children}</a>;
 };
 
-const OfferCard = ({ offer, onEnquiry, onShare, isHighlighted = false }) => {
+const OfferCard = ({ offer, onEnquiry, isHighlighted = false }) => {
   const validTill = formatValidTill(offer.endDate);
   const department = offer.offerDepartment || offer.offerType || 'Supermarket';
   const isFoodCorner = department === 'Food Corner';
@@ -160,10 +157,10 @@ const OfferCard = ({ offer, onEnquiry, onShare, isHighlighted = false }) => {
           {(showOfferPrice || showOriginalPrice) && (
             <div className="offer-card-price-row">
               {showOfferPrice && (
-                <span className="offer-card-price">€{Number(offer.offerPrice).toFixed(2)}</span>
+                <span className="offer-card-price">LKR {Number(offer.offerPrice).toFixed(2)}</span>
               )}
               {showOriginalPrice && (
-                <span className="offer-card-old-price">€{Number(offer.originalPrice).toFixed(2)}</span>
+                <span className="offer-card-old-price">LKR {Number(offer.originalPrice).toFixed(2)}</span>
               )}
             </div>
           )}
@@ -199,15 +196,6 @@ const OfferCard = ({ offer, onEnquiry, onShare, isHighlighted = false }) => {
           >
             <FaWhatsapp aria-hidden="true" />
             Enquiry
-          </button>
-          <button
-            type="button"
-            className="offer-card-share-btn"
-            onClick={() => onShare(offer)}
-            aria-label={`Share ${offer.title} on Facebook`}
-            title="Share on Facebook"
-          >
-            <FaFacebookF aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -344,15 +332,6 @@ const OffersPage = () => {
     });
   };
 
-  const handleShareFacebook = (offer) => {
-    const shareUrl = buildOfferShareUrl(offer.id);
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-  };
-
   const handleDepartmentChange = (departmentId) => {
     setActiveDepartment(departmentId);
   };
@@ -378,7 +357,6 @@ const OffersPage = () => {
 
   return (
     <div className="offers-page">
-      <OfferSeoHead offer={sharedOffer} />
       <section className="offers-hero">
         {heroImage && (
           <div
@@ -494,7 +472,6 @@ const OffersPage = () => {
                       key={`featured-${offer.id}`}
                       offer={offer}
                       onEnquiry={handleEnquiry}
-                      onShare={handleShareFacebook}
                       isHighlighted={routeOfferId === offer.id}
                     />
                   ))}
@@ -526,7 +503,6 @@ const OffersPage = () => {
                       key={offer.id}
                       offer={offer}
                       onEnquiry={handleEnquiry}
-                      onShare={handleShareFacebook}
                       isHighlighted={routeOfferId === offer.id}
                     />
                   ))}

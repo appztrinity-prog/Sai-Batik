@@ -64,7 +64,7 @@ const mapFromAboutUsCms = async () => {
   const hero = about.heroSection || {};
   const homepage = about.homepageAboutSection || {};
   const homeCms = await HomeCMS.findOne();
-  const storeName = homeCms?.storeName || 'Ins Wereld Winkel';
+  const storeName = homeCms?.storeName || 'Sai Batik';
 
   const sectionHeading =
     [hero.pageHeading, hero.highlightedWord].filter(Boolean).join(' ').trim() ||

@@ -30,7 +30,6 @@ const DISCOUNT_TYPES = [
 
 const PRODUCT_OFFER_TYPES = [
   { value: 'Supermarket', label: 'Supermarket' },
-  { value: 'Food Corner', label: 'Food Corner' },
 ];
 
 const SORT_OPTIONS = [
@@ -106,7 +105,7 @@ const discountLabel = (offer) => {
   if (offer.badge) return offer.badge;
   switch (offer.discountType) {
     case 'percentage': return offer.discountValue ? `${offer.discountValue}% OFF` : 'Percentage';
-    case 'flat': return offer.discountValue ? `€${offer.discountValue} OFF` : 'Flat';
+    case 'flat': return offer.discountValue ? `LKR ${offer.discountValue} OFF` : 'Flat';
     case 'bogo': return 'Buy 1 Get 1';
     case 'combo': return 'Combo Deal';
     default: return '—';
@@ -701,14 +700,14 @@ export const AdminOffersManager = () => {
                       </td>
                       <td data-label="Offer Title">
                         <div style={{ fontWeight: 600 }}>{offer.title}</div>
-                        {offer.subtitle && <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{offer.subtitle}</span>}
+                        {offer.subtitle && <span style={{ fontSize: '0.8rem', color: '#302521' }}>{offer.subtitle}</span>}
                       </td>
                       <td data-label="Category">
                         <span className="offm-cat-pill">{offer.category}</span>
                       </td>
                       <td data-label="Discount"><span className="offm-discount-pill">{discountLabel(offer)}</span></td>
                       <td data-label="Offer Period">
-                        <span style={{ fontSize: '0.82rem', color: '#475569' }}>
+                        <span style={{ fontSize: '0.82rem', color: '#302521' }}>
                           {formatDate(offer.startDate)} → {formatDate(offer.endDate)}
                         </span>
                       </td>
@@ -718,7 +717,7 @@ export const AdminOffersManager = () => {
                           {offer.featured ? <FaStar style={{ color: '#eab308' }} /> : <FaRegStar style={{ color: '#94a3b8' }} />}
                         </button>
                       </td>
-                      <td data-label="Created"><span style={{ fontSize: '0.82rem', color: '#64748b' }}>{formatDate(offer.createdAt)}</span></td>
+                      <td data-label="Created"><span style={{ fontSize: '0.82rem', color: '#302521' }}>{formatDate(offer.createdAt)}</span></td>
                       <td data-label="Actions" className="admin-actions-cell">
                         <div className="cell-actions">
                           <button className="btn-action-cell view" onClick={() => setPreviewOffer(offer)} title="Preview"><FaEye /></button>
@@ -917,8 +916,8 @@ export const AdminOffersManager = () => {
 
                 <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
                   <div><label>Discount Value</label><input type="number" step="0.01" name="discountValue" value={offerForm.discountValue} onChange={handleOfferChange} /></div>
-                  <div><label>Original Price (€)</label><input type="number" step="0.01" name="originalPrice" value={offerForm.originalPrice} onChange={handleOfferChange} /></div>
-                  <div><label>Offer Price (€)</label><input type="number" step="0.01" name="offerPrice" value={offerForm.offerPrice} onChange={handleOfferChange} /></div>
+                  <div><label>Original Price (LKR)</label><input type="number" step="0.01" name="originalPrice" value={offerForm.originalPrice} onChange={handleOfferChange} /></div>
+                  <div><label>Offer Price (LKR)</label><input type="number" step="0.01" name="offerPrice" value={offerForm.offerPrice} onChange={handleOfferChange} /></div>
                 </div>
 
                 <div className="admin-form-group"><label>Offer Badge</label><input type="text" name="badge" value={offerForm.badge} onChange={handleOfferChange} placeholder="e.g. 20% OFF, BUY 1 GET 1, COMBO DEAL" /></div>
@@ -968,7 +967,7 @@ export const AdminOffersManager = () => {
 
                 {offerForm.image && (
                   <div className="upload-preview-container">
-                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#334155' }}>Offer Image Preview:</p>
+                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: '#302521' }}>Offer Image Preview:</p>
                     <img src={getImageUrl(offerForm.image)} alt="Preview" className="upload-preview-img" />
                   </div>
                 )}
@@ -1029,8 +1028,8 @@ export const AdminOffersManager = () => {
                   {previewOffer.description && <p className="offm-preview-desc">{previewOffer.description}</p>}
                   {(previewOffer.offerPrice || previewOffer.originalPrice) && (
                     <div className="offm-preview-price">
-                      {previewOffer.offerPrice != null && <span className="now">€{Number(previewOffer.offerPrice).toFixed(2)}</span>}
-                      {previewOffer.originalPrice != null && <span className="was">€{Number(previewOffer.originalPrice).toFixed(2)}</span>}
+                      {previewOffer.offerPrice != null && <span className="now">LKR {Number(previewOffer.offerPrice).toFixed(2)}</span>}
+                      {previewOffer.originalPrice != null && <span className="was">LKR {Number(previewOffer.originalPrice).toFixed(2)}</span>}
                     </div>
                   )}
                   <p className="offm-preview-validity"><FaCalendarAlt /> Valid: {formatDate(previewOffer.startDate)} → {formatDate(previewOffer.endDate)}</p>
@@ -1052,7 +1051,7 @@ export const AdminOffersManager = () => {
             <div className="modal-body" style={{ textAlign: 'center', paddingTop: 28 }}>
               <div className="offm-confirm-icon"><FaTrash /></div>
               <h3 style={{ margin: '14px 0 6px' }}>Delete this offer?</h3>
-              <p style={{ color: '#64748b' }}>Are you sure you want to delete <strong>{deleteTarget.title}</strong>? This action cannot be undone.</p>
+              <p style={{ color: '#302521' }}>Are you sure you want to delete <strong>{deleteTarget.title}</strong>? This action cannot be undone.</p>
             </div>
             <div className="modal-footer" style={{ justifyContent: 'center' }}>
               <button className="action-btn-secondary" onClick={() => setDeleteTarget(null)}>Cancel</button>
@@ -1069,7 +1068,7 @@ export const AdminOffersManager = () => {
             <div className="modal-body" style={{ textAlign: 'center', paddingTop: 28 }}>
               <div className="offm-confirm-icon"><FaTrash /></div>
               <h3 style={{ margin: '14px 0 6px' }}>Delete this category?</h3>
-              <p style={{ color: '#64748b' }}>Are you sure you want to delete <strong>{deleteCategoryTarget.name}</strong>?</p>
+              <p style={{ color: '#302521' }}>Are you sure you want to delete <strong>{deleteCategoryTarget.name}</strong>?</p>
             </div>
             <div className="modal-footer" style={{ justifyContent: 'center' }}>
               <button className="action-btn-secondary" onClick={() => setDeleteCategoryTarget(null)}>Cancel</button>

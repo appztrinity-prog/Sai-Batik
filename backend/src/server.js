@@ -1,12 +1,12 @@
 import './config/loadEnv.js';
 import { logStartupEnvironment } from './config/env.js';
-import connectMongo, { disconnectMongo } from './config/mongo.js';
+import connectSqlite, { disconnectSqlite } from './config/sqlite.js';
 import { migrateProductStatus } from './migrations/migrateProductStatus.js';
 import { migrateShowOnHomepage } from './migrations/migrateShowOnHomepage.js';
 import { seedPageBanners } from './migrations/migratePageBanners.js';
 import { migrateFestivalToSeasonalOffers } from './migrations/migrateFestivalToSeasonalOffers.js';
 import { seedBuy1Get1DealsCategory } from './migrations/seedBuy1Get1DealsCategory.js';
-import { verifySmtpConnection } from './services/emailService.js';
+import { verifyEmailConnection } from './services/emailService.js';
 import app from './app.js';
 import { startAnnouncementExpiryJob } from './jobs/announcementExpiryJob.js';
 
@@ -24,7 +24,7 @@ const startServer = async () => {
   const PORT = Number(process.env.PORT) || 5000;
   const HOST = '0.0.0.0';
 
-  console.log('[Server] Starting Wins Wereld Winkel API...');
+  console.log('[Server] Starting Sai Batik API...');
 
   await new Promise((resolve, reject) => {
     server = app.listen(PORT, HOST, () => {
@@ -42,20 +42,20 @@ const startServer = async () => {
   });
 
   try {
-    console.log('[Server] Attempting MongoDB Atlas connection via MONGODB_URI...');
-    await connectMongo();
-    console.log('[Server] MongoDB Atlas connection established — database is ready.');
+    console.log('[Server] Initializing SQLite database...');
+    connectSqlite();
+    console.log('[Server] SQLite database connection established — database is ready.');
     await migrateProductStatus();
     await migrateShowOnHomepage();
     await seedPageBanners();
     await migrateFestivalToSeasonalOffers();
     await seedBuy1Get1DealsCategory();
     startAnnouncementExpiryJob();
-    await verifySmtpConnection();
+    await verifyEmailConnection();
     console.log('[Server] Local server storage configured — uploads stored locally in backend/src/uploads.');
-    console.log('[Server] Startup complete — MongoDB connected and routes ready.');
+    console.log('[Server] Startup complete — SQLite connected and routes ready.');
   } catch (error) {
-    console.error('[SERVER STARTUP FAILED] MongoDB connection could not be established.');
+    console.error('[SERVER STARTUP FAILED] SQLite database could not be initialized.');
     console.error(`[SERVER STARTUP FAILED] ${error.message}`);
     await new Promise((resolve) => {
       if (server) {
@@ -76,9 +76,9 @@ const startServer = async () => {
 
     server.close(async () => {
       try {
-        await disconnectMongo();
+        disconnectSqlite();
       } catch (error) {
-        console.error(`[Server] Error during MongoDB disconnect: ${error.message}`);
+        console.error(`[Server] Error during SQLite disconnect: ${error.message}`);
       }
       process.exit(0);
     });

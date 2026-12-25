@@ -4,7 +4,7 @@ import { getImageUrl } from '../services/api';
 
 const AuthLayout = ({ formTitle, formSubtitle, children }) => {
   const { cmsData } = useCMS();
-  const storeName = cmsData?.storeName || 'Wins Wereld Winkel';
+  const storeName = cmsData?.storeName || 'Sai Batik';
   const storeLogo = cmsData?.logo ? getImageUrl(cmsData.logo) : '/logo.png';
 
   return (

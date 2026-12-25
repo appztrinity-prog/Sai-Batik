@@ -1,109 +1,51 @@
-import mongoose from 'mongoose';
-
-const featureItemSchema = new mongoose.Schema(
-  {
-    title: { type: String, default: '', trim: true },
-    description: { type: String, default: '', trim: true },
-    icon: { type: String, default: 'check', trim: true },
-  },
-  { _id: false }
-);
-
-const aboutSectionSchema = new mongoose.Schema(
-  {
-    bulletPoints: { type: [String], default: [] },
-    image: { type: String, default: '' },
-    buttonText: { type: String, default: 'Learn More', trim: true },
-  },
-  { _id: false }
-);
-
-const foodCornerPromoSchema = new mongoose.Schema(
-  {
-    badge: { type: String, default: 'RESTAURANT', trim: true },
-    title: { type: String, default: 'DELICIOUS FOOD', trim: true },
-    highlight: { type: String, default: 'MADE FRESH', trim: true },
-    description: {
-      type: String,
-      default: 'Tasty | Healthy | Affordable\nExperience premium biryani and authentic meals prepared by our expert chefs.',
-    },
-    image: {
-      type: String,
-      default: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
-    },
-    buttonText: { type: String, default: 'Order Now', trim: true },
-    buttonLink: { type: String, default: '/food-corner', trim: true },
-  },
-  { _id: false }
-);
-
-const homeCmsSchema = new mongoose.Schema(
-  {
-    storeName: {
-      type: String,
-      required: [true, 'Store name is required'],
-      trim: true,
-      default: 'Wins Wereld Winkel',
-    },
-    logo: { type: String, default: '/logo.png' },
-    supermarketTimings: { type: String, default: '8:00 AM - 10:00 PM' },
-    foodCornerTimings: { type: String, default: '11:00 AM - 11:00 PM' },
-    featuresSection: {
-      items: {
-        type: [featureItemSchema],
-        default: () => [
-          { title: 'Quality Products', description: 'Handpicked fresh items', icon: 'check' },
-          { title: 'Best Offers', description: 'Great discounts daily', icon: 'tag' },
-          { title: 'Fresh & Healthy', description: '100% organic goods', icon: 'heart' },
-          { title: 'Customer Support', description: '24/7 dedicated support', icon: 'headphones' },
-        ],
-      },
-    },
-    aboutSection: {
-      type: aboutSectionSchema,
-      default: () => ({
-        bulletPoints: [
-          'Fresh fruits, vegetables, and quality meat',
-          'International groceries from around the world',
-          'Freshly prepared homemade takeaway meals',
-          'Affordable prices and excellent customer service',
-        ],
-        image: 'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&q=80&w=1200',
-        buttonText: 'Learn More',
-      }),
-    },
-    foodCornerPromo: { type: foodCornerPromoSchema, default: () => ({}) },
-    updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-  },
-  { timestamps: true }
-);
+import BaseModel from '../db/BaseModel.js';
 
 export const getDefaultHomeCMS = () => ({
-  storeName: 'Wins Wereld Winkel',
+  storeName: 'Sai Batik',
   logo: '/logo.png',
   supermarketTimings: '8:00 AM - 10:00 PM',
   foodCornerTimings: '11:00 AM - 11:00 PM',
   featuresSection: {
     items: [
-      { title: 'Quality Products', description: 'Handpicked fresh items', icon: 'check' },
-      { title: 'Best Offers', description: 'Great discounts daily', icon: 'tag' },
-      { title: 'Fresh & Healthy', description: '100% organic goods', icon: 'heart' },
-      { title: 'Customer Support', description: '24/7 dedicated support', icon: 'headphones' },
+      { title: 'Authentic Craft', description: 'Hand-dyed Sri Lankan batik', icon: 'check' },
+      { title: 'Seasonal Offers', description: 'Exclusive collection deals', icon: 'tag' },
+      { title: 'Natural Fabrics', description: '100% pure cotton & silk', icon: 'heart' },
+      { title: 'Personal Service', description: 'Dedicated styling support', icon: 'headphones' },
     ],
   },
   aboutSection: {
     bulletPoints: [
-      'Fresh fruits, vegetables, and quality meat',
-      'International groceries from around the world',
-      'Freshly prepared homemade takeaway meals',
-      'Affordable prices and excellent customer service',
+      'Handcrafted Sri Lankan batik sarees, shirts, and dresses',
+      'Traditional wax-resist dyeing by skilled master artisans',
+      'Breathable pure cotton and silk heritage textiles',
+      'Timeless artistry paired with attentive customer care',
     ],
-    image: 'https://images.unsplash.com/photo-1534723452862-4c874018d66d?auto=format&fit=crop&q=80&w=1200',
+    image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&q=80&w=1200',
     buttonText: 'Learn More',
   },
-  foodCornerPromo: {},
+  foodCornerPromo: {
+    badge: 'RESTAURANT',
+    title: 'DELICIOUS FOOD',
+    highlight: 'MADE FRESH',
+    description: 'Tasty | Healthy | Affordable\nExperience premium biryani and authentic meals prepared by our expert chefs.',
+    image: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+    buttonText: 'Order Now',
+    buttonLink: '/food-corner',
+  },
 });
 
-const HomeCMS = mongoose.model('HomeCMS', homeCmsSchema, 'cms');
+const HomeCMS = new BaseModel({
+  tableName: 'cms',
+  fields: {
+    storeName: { type: 'string', required: [true, 'Store name is required'], trim: true, default: 'Sai Batik' },
+    logo: { type: 'string', default: '/logo.png' },
+    supermarketTimings: { type: 'string', default: '8:00 AM - 10:00 PM' },
+    foodCornerTimings: { type: 'string', default: '11:00 AM - 11:00 PM' },
+    featuresSection: { type: 'json', default: () => getDefaultHomeCMS().featuresSection },
+    aboutSection: { type: 'json', default: () => getDefaultHomeCMS().aboutSection },
+    foodCornerPromo: { type: 'json', default: () => getDefaultHomeCMS().foodCornerPromo },
+    updatedBy: { type: 'string', default: null },
+  },
+});
 
 export default HomeCMS;

@@ -260,34 +260,6 @@ const ProductsPage = () => {
               )}
             </h1>
             <p className="products-hero-subtitle">{heroSubtitle}</p>
-            {isAllItems && (
-              <ul className="products-hero-features">
-                <li>
-                  <span className="products-feature-icon products-feature-icon--green" aria-hidden="true">
-                    <FaLeaf />
-                  </span>
-                  Fresh Groceries
-                </li>
-                <li>
-                  <span className="products-feature-icon products-feature-icon--blue" aria-hidden="true">
-                    <FaAward />
-                  </span>
-                  Premium Quality
-                </li>
-                <li>
-                  <span className="products-feature-icon products-feature-icon--green" aria-hidden="true">
-                    <FaShoppingCart />
-                  </span>
-                  Daily Essentials
-                </li>
-                <li>
-                  <span className="products-feature-icon products-feature-icon--blue" aria-hidden="true">
-                    <FaTag />
-                  </span>
-                  Best Prices
-                </li>
-              </ul>
-            )}
           </div>
 
           <aside className="products-info-card" aria-label="Store highlights">
@@ -296,7 +268,7 @@ const ProductsPage = () => {
                 <FaShoppingCart />
               </div>
               <div className="products-info-content">
-                <span className="products-info-label products-info-label--green">Fresh Products Daily</span>
+                <span className="products-info-label products-info-label--green">Trending Collection</span>
                 <strong className="products-info-value">
                   <span className="products-info-value-main">100+</span>
                   <span className="products-info-value-sub">Categories</span>
@@ -381,14 +353,6 @@ const ProductsPage = () => {
               </div>
             </div>
 
-            <div className="promo-box">
-              <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=200" alt={buildCategoryAlt('Fresh vegetables and fruits')} className="promo-img" loading="lazy" decoding="async"/>
-              <div className="promo-content">
-                <strong>Best Quality</strong>
-                <span className="promo-highlight">Fresh Products</span>
-                <p>Delivered to your door step</p>
-              </div>
-            </div>
           </aside>
 
           {/* Main Content Area */}

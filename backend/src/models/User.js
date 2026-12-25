@@ -1,106 +1,45 @@
-import mongoose from 'mongoose';
 import bcrypt from 'bcrypt';
+import BaseModel from '../db/BaseModel.js';
 
-const userSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Name is required'],
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: [true, 'Email is required'],
-      unique: true,
-      trim: true,
-      lowercase: true,
-      match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please provide a valid email address'],
-    },
-    password: {
-      type: String,
-      required: [true, 'Password is required'],
-      minlength: [6, 'Password must be at least 6 characters long'],
-    },
-    role: {
-      type: String,
-      enum: {
-        values: ['admin', 'manager'],
-        message: 'Role must be either admin or manager',
-      },
-      default: 'manager',
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
+const User = new BaseModel({
+  tableName: 'users',
+  fields: {
+    name: { type: 'string', required: [true, 'Name is required'], trim: true },
+    email: { type: 'string', required: [true, 'Email is required'], trim: true, lowercase: true },
+    password: { type: 'string', required: [true, 'Password is required'] },
+    role: { type: 'string', enum: ['admin', 'manager'], default: 'manager' },
+    isActive: { type: 'boolean', default: true },
     accountStatus: {
-      type: String,
+      type: 'string',
       enum: ['Active', 'Inactive', 'Suspended', 'Deleted'],
       default: 'Active',
     },
-    lastPasswordChangedAt: {
-      type: Date,
-      default: null,
-    },
-    mustChangePassword: {
-      type: Boolean,
-      default: true,
-    },
-    lastLogin: {
-      type: Date,
-      default: null,
-    },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      default: null,
-    },
-    passwordResetToken: {
-      type: String,
-      default: null,
-      select: false,
-    },
-    passwordResetExpires: {
-      type: Date,
-      default: null,
+    lastPasswordChangedAt: { type: 'date', default: null },
+    mustChangePassword: { type: 'boolean', default: true },
+    lastLogin: { type: 'date', default: null },
+    createdBy: { type: 'string', default: null },
+    passwordResetToken: { type: 'string', default: null, hidden: true },
+    passwordResetExpires: { type: 'date', default: null },
+  },
+  async preSave(doc) {
+    if (doc.isModified('password') && doc.password && !String(doc.password).startsWith('$2')) {
+      const salt = await bcrypt.genSalt(10);
+      doc.password = await bcrypt.hash(doc.password, salt);
+      doc.lastPasswordChangedAt = new Date();
+    }
+    if (doc.isModified('isActive') || doc.isNew) {
+      if (!doc.isActive) {
+        doc.accountStatus = doc.accountStatus === 'Deleted' ? 'Deleted' : 'Inactive';
+      } else if (!['Suspended', 'Deleted'].includes(doc.accountStatus)) {
+        doc.accountStatus = 'Active';
+      }
+    }
+  },
+  methods: {
+    async comparePassword(enteredPassword) {
+      return bcrypt.compare(enteredPassword, this.password);
     },
   },
-  {
-    timestamps: true,
-  }
-);
-
-// Hash password before saving
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
-    return next();
-  }
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    this.lastPasswordChangedAt = new Date();
-    next();
-  } catch (error) {
-    next(error);
-  }
 });
-
-userSchema.pre('save', function syncAccountStatus(next) {
-  if (this.isModified('isActive') || this.isNew) {
-    if (!this.isActive) {
-      this.accountStatus = this.accountStatus === 'Deleted' ? 'Deleted' : 'Inactive';
-    } else if (!['Suspended', 'Deleted'].includes(this.accountStatus)) {
-      this.accountStatus = 'Active';
-    }
-  }
-  next();
-});
-
-// Compare password method
-userSchema.methods.comparePassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
-};
-
-const User = mongoose.model('User', userSchema);
 
 export default User;

@@ -1,45 +1,15 @@
-import mongoose from 'mongoose';
+import BaseModel from '../db/BaseModel.js';
 
-const passwordResetTokenSchema = new mongoose.Schema(
-  {
-    email: {
-      type: String,
-      required: true,
-      trim: true,
-      lowercase: true,
-      index: true,
-    },
-    tokenHash: {
-      type: String,
-      required: true,
-      index: true,
-    },
-    accountType: {
-      type: String,
-      enum: ['admin', 'manager'],
-      required: true,
-    },
-    accountId: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-    },
-    expiresAt: {
-      type: Date,
-      required: true,
-    },
-    usedAt: {
-      type: Date,
-      default: null,
-    },
+const PasswordResetToken = new BaseModel({
+  tableName: 'password_reset_tokens',
+  fields: {
+    email: { type: 'string', required: true, trim: true, lowercase: true },
+    tokenHash: { type: 'string', required: true },
+    accountType: { type: 'string', enum: ['admin', 'manager'], required: true },
+    accountId: { type: 'string', required: true },
+    expiresAt: { type: 'date', required: true },
+    usedAt: { type: 'date', default: null },
   },
-  {
-    timestamps: true,
-    collection: 'password_reset_tokens',
-  }
-);
-
-passwordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
-const PasswordResetToken = mongoose.model('PasswordResetToken', passwordResetTokenSchema);
+});
 
 export default PasswordResetToken;

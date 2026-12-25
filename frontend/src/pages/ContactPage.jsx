@@ -93,8 +93,6 @@ const ContactPage = () => {
   const storeName = contactData.storeName || '';
   const supermarketHours =
     cmsData?.supermarketTimings || contactData.supermarketTimings || '';
-  const foodCornerHours =
-    cmsData?.foodCornerTimings || contactData.foodCornerTimings || '';
   const socials = contactData.socials || {};
 
   const phoneHref = phone ? buildPhoneHref(phone) : '#';
@@ -426,12 +424,8 @@ const ContactPage = () => {
                   </div>
                   <ul className="timings-list">
                     <li>
-                      <span>Supermarket</span>
+                      <span>Boutique Hours</span>
                       <span>{supermarketHours}</span>
-                    </li>
-                    <li>
-                      <span>Food Corner</span>
-                      <span>{foodCornerHours}</span>
                     </li>
                     <li>
                       <span>Holiday</span>

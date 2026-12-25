@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidId } from '../config/sqlite.js';
 import Category from '../models/Category.js';
 import { handleBase64Upload } from '../middlewares/uploadMiddleware.js';
 
@@ -15,7 +15,7 @@ const mapCategory = (category) => ({
 });
 
 const findCategoryByParam = async (param) => {
-  if (mongoose.Types.ObjectId.isValid(param)) {
+  if (isValidId(param)) {
     return Category.findById(param);
   }
   return Category.findOne({ slug: param });

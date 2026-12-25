@@ -1,91 +1,43 @@
-import mongoose from 'mongoose';
+import BaseModel from '../db/BaseModel.js';
 
 const STATUS_TYPES = ['active', 'inactive', 'draft', 'deleted'];
 
-const homepageAboutSectionSchema = new mongoose.Schema(
-  {
-    useAboutUsPageContent: {
-      type: Boolean,
-      default: false,
-    },
-    sectionHeading: {
-      type: String,
-      trim: true,
-      maxlength: 100,
-      default: '',
-    },
-    shortDescription: {
-      type: String,
-      trim: true,
-      maxlength: 1000,
-      default: '',
-    },
-    buttonText: {
-      type: String,
-      trim: true,
-      maxlength: 50,
-      default: 'Learn More',
-    },
-    buttonLink: {
-      type: String,
-      trim: true,
-      default: '/about',
-    },
-    aboutImage: {
-      type: String,
-      trim: true,
-      default: '',
-    },
-    status: {
-      type: String,
-      enum: STATUS_TYPES,
-      default: 'active',
-      index: true,
-    },
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    updatedBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      default: null,
-    },
-    // Legacy field kept for backward compatibility
-    useAboutUsContent: { type: Boolean, default: false },
-    features: { type: [mongoose.Schema.Types.Mixed], default: [] },
+const HomepageAboutSection = new BaseModel({
+  tableName: 'homepage_about_sections',
+  fields: {
+    useAboutUsPageContent: { type: 'boolean', default: false },
+    sectionHeading: { type: 'string', trim: true, default: '' },
+    shortDescription: { type: 'string', trim: true, default: '' },
+    buttonText: { type: 'string', trim: true, default: 'Learn More' },
+    buttonLink: { type: 'string', trim: true, default: '/about' },
+    aboutImage: { type: 'string', trim: true, default: '' },
+    status: { type: 'string', enum: STATUS_TYPES, default: 'active' },
+    createdBy: { type: 'string', default: null },
+    updatedBy: { type: 'string', default: null },
+    useAboutUsContent: { type: 'boolean', default: false },
+    features: { type: 'json', default: () => [] },
   },
-  {
-    timestamps: true,
-    collection: 'homepage_about_sections',
-  }
-);
+  preSave(doc) {
+    if (doc.useAboutUsPageContent === undefined && doc.useAboutUsContent !== undefined) {
+      doc.useAboutUsPageContent = doc.useAboutUsContent;
+    }
+    doc.useAboutUsContent = Boolean(doc.useAboutUsPageContent);
 
-homepageAboutSectionSchema.index({ status: 1, updatedAt: -1 });
-
-homepageAboutSectionSchema.pre('save', function preSave(next) {
-  if (this.useAboutUsPageContent === undefined && this.useAboutUsContent !== undefined) {
-    this.useAboutUsPageContent = this.useAboutUsContent;
-  }
-  this.useAboutUsContent = this.useAboutUsPageContent;
-
-  if (this.status === 'Active') this.status = 'active';
-  if (this.status === 'Inactive') this.status = 'inactive';
-
-  next();
+    if (doc.status === 'Active') doc.status = 'active';
+    if (doc.status === 'Inactive') doc.status = 'inactive';
+  },
 });
 
 export const getDefaultHomepageAbout = () => ({
   useAboutUsPageContent: false,
-  sectionHeading: 'About Ins Wereld Winkel',
+  sectionHeading: 'About Sai Batik',
   shortDescription:
-    'Founded in July 2022, Wins Wereld Winkel Supermarket has become a trusted destination for quality groceries, fresh produce, international products, and delicious takeaway food.',
+    'Founded in July 2022, Sai Batik celebrates Sri Lankan batik fashion and traditional artistry — bringing handcrafted, wax-resist dyed sarees, apparel, and heritage textiles to every wardrobe.',
   buttonText: 'Learn More',
   buttonLink: '/about',
   aboutImage: '',
   status: 'active',
 });
-
-const HomepageAboutSection = mongoose.model('HomepageAboutSection', homepageAboutSectionSchema);
 
 export { STATUS_TYPES };
 export default HomepageAboutSection;

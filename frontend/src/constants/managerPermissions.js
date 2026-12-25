@@ -3,7 +3,6 @@ export const MANAGER_PERMISSIONS = ['products', 'offers', 'enquiries', 'content'
 export const ADMIN_ONLY_DASHBOARD_ROUTES = [
   'site-settings',
   'categories',
-  'food-corner-categories',
   'managers',
   'legal-pages',
 ];
@@ -11,14 +10,10 @@ export const ADMIN_ONLY_DASHBOARD_ROUTES = [
 export const MANAGER_ALLOWED_DASHBOARD_ROUTES = [
   '',
   'products',
-  'food-corner',
-  'food-corner-items',
   'offers',
   'offers-manager',
   'announcements',
   'messages',
-  'vacancies',
-  'job-applications',
   'banners',
   'homepage-about',
   'faqs',

@@ -18,13 +18,11 @@ const TYPE_FILTERS = [
   { value: 'all', label: 'All Types' },
   { value: 'contact-us', label: 'Contact Us' },
   { value: 'product-enquiry', label: 'Product Enquiry' },
-  { value: 'food-corner-enquiry', label: 'Food Corner' },
 ];
 
 const TYPE_LABELS = {
   'contact-us': 'Contact Us',
   'product-enquiry': 'Product',
-  'food-corner-enquiry': 'Food Corner',
 };
 
 const SOURCE_LABELS = {
@@ -221,8 +219,8 @@ export const AdminMessages = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }} />
-          <div style={{ height: '150px', background: '#cbd5e1' }} />
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }} />
+          <div style={{ height: '150px', background: '#F8F5EF' }} />
         </div>
       ) : enquiries.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -282,7 +280,7 @@ export const AdminMessages = () => {
                       </select>
                     </td>
                     <td data-label="Date">
-                      <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+                      <span style={{ fontSize: '0.8rem', color: '#302521' }}>
                         {new Date(enquiry.createdAt || enquiry.date).toLocaleDateString()}
                       </span>
                     </td>

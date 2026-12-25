@@ -55,7 +55,7 @@ const buildLocalBusinessSchema = () => ({
   url: SITE_URL,
   telephone: BUSINESS.phone,
   email: BUSINESS.email,
-  priceRange: '€€',
+  priceRange: 'LKR',
   address: {
     '@type': 'PostalAddress',
     streetAddress: BUSINESS.streetAddress,
@@ -99,7 +99,7 @@ const SeoHead = () => {
     upsertMeta('name', 'description', seo.description);
     upsertMeta('name', 'author', SITE_NAME);
     upsertMeta('name', 'robots', seo.noindex ? 'noindex, nofollow' : 'index, follow');
-    upsertMeta('name', 'theme-color', '#1d4ed8');
+    upsertMeta('name', 'theme-color', '#0e4765');
 
     upsertLink('canonical', canonicalUrl);
     upsertLink('alternate', canonicalUrl);

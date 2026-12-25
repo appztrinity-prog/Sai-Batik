@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { isValidId } from '../config/sqlite.js';
 import AboutUsCMS, {
   getDefaultAboutCMS,
   migrateLegacyAboutDoc,
@@ -372,7 +372,7 @@ const applyNestedUpdate = (doc, body) => {
         isDeleted: item.isDeleted === true,
       };
       const itemId = item.id || item._id;
-      if (itemId && mongoose.Types.ObjectId.isValid(itemId)) entry._id = itemId;
+      if (itemId && isValidId(itemId)) entry._id = itemId;
       return entry;
     });
     doc.markModified('storyTimeline');
@@ -389,7 +389,7 @@ const applyNestedUpdate = (doc, body) => {
         isDeleted: card.isDeleted === true,
       };
       const cardId = card.id || card._id;
-      if (cardId && mongoose.Types.ObjectId.isValid(cardId)) entry._id = cardId;
+      if (cardId && isValidId(cardId)) entry._id = cardId;
       return entry;
     });
     doc.markModified('mvpCards');
@@ -406,7 +406,7 @@ const applyNestedUpdate = (doc, body) => {
         isDeleted: offer.isDeleted === true,
       };
       const offerId = offer.id || offer._id;
-      if (offerId && mongoose.Types.ObjectId.isValid(offerId)) {
+      if (offerId && isValidId(offerId)) {
         item._id = offerId;
       }
       return item;
@@ -426,7 +426,7 @@ const applyNestedUpdate = (doc, body) => {
         isDeleted: stat.isDeleted === true,
       };
       const statId = stat.id || stat._id;
-      if (statId && mongoose.Types.ObjectId.isValid(statId)) {
+      if (statId && isValidId(statId)) {
         item._id = statId;
       }
       return item;

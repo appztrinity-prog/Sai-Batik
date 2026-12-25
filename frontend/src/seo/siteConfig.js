@@ -1,7 +1,7 @@
-export const SITE_NAME = 'Wins Wereld Winkel';
+export const SITE_NAME = 'Sai Batik';
 
 export const SITE_OG_NAME =
-  import.meta.env.VITE_SITE_OG_NAME || 'Wins Wereld Winkel Supermarket';
+  import.meta.env.VITE_SITE_OG_NAME || 'Sai Batik — Sri Lankan Batik Fashion & Traditional Artistry';
 
 export const SITE_URL =
   (import.meta.env.VITE_SITE_URL || 'http://localhost:5173').replace(/\/$/, '');
@@ -9,7 +9,7 @@ export const SITE_URL =
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/premium_supermarket_hero.png`;
 
 export const BUSINESS = {
-  name: 'Wins Wereld Winkel',
+  name: 'Sai Batik',
   streetAddress: 'Leeuwenstraat 36',
   postalCode: '1211 EV',
   addressLocality: 'Hilversum',
@@ -26,8 +26,6 @@ export const BUSINESS = {
 export const SITEMAP_ROUTES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/products', changefreq: 'daily', priority: '0.9' },
-  { path: '/food-corner', changefreq: 'daily', priority: '0.9' },
-  { path: '/vacancies', changefreq: 'weekly', priority: '0.8' },
   { path: '/faq', changefreq: 'monthly', priority: '0.7' },
   { path: '/contact-us', changefreq: 'monthly', priority: '0.8' },
   { path: '/about-us', changefreq: 'monthly', priority: '0.8' },

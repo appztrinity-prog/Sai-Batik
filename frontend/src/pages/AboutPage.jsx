@@ -161,7 +161,7 @@ const AboutPage = () => {
 
   return (
     <div className="about-page">
-      {/* Section 1 – About Wins Wereld Winkel */}
+      {/* Section 1 – About Sai Batik */}
       {about.heroIsActive !== false && (
         <section className="about-intro">
           <div className="container">
@@ -195,7 +195,7 @@ const AboutPage = () => {
                 </div>
               </div>
               <div className="about-intro-visual">
-                <img src={getImageUrl(about.heroImage)} alt={`${about.heroHighlight || 'About'} at Wins Wereld Winkel`} loading="lazy" decoding="async" />
+                <img src={getImageUrl(about.heroImage)} alt={`${about.heroHighlight || 'About'} at Sai Batik`} loading="lazy" decoding="async" />
                 {about.heroBadge && (
                   <span className="about-intro-badge">{about.heroBadge}</span>
                 )}

@@ -29,7 +29,7 @@ export const buildWhatsAppEnquiryMessage = ({
   isFoodCorner = false,
 }) => {
   if (isFoodCorner) {
-    return `Hello Wins Wereld Winkel,
+    return `Hello Sai Batik,
 
 I would like to enquire about a food corner item.
 
@@ -43,7 +43,7 @@ ${message}
 Thank you.`;
   }
 
-  return `Hello Wins Wereld Winkel,
+  return `Hello Sai Batik,
 
 I would like to enquire about a product.
 

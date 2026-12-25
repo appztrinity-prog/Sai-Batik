@@ -220,8 +220,8 @@ export const AdminTestimonials = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '200px', background: '#cbd5e1', marginBottom: '20px' }}></div>
-          <div style={{ height: '150px', background: '#cbd5e1' }}></div>
+          <div style={{ height: '30px', width: '200px', background: '#F8F5EF', marginBottom: '20px' }}></div>
+          <div style={{ height: '150px', background: '#F8F5EF' }}></div>
         </div>
       ) : testimonials.length > 0 ? (
         <div className="table-responsive-wrapper">
@@ -359,7 +359,7 @@ export const AdminTestimonials = () => {
                         style={{ display: 'none' }}
                       />
                       <FaUpload style={{ marginBottom: '6px' }} />
-                      <p style={{ fontSize: '0.8rem', color: '#64748b', margin: 0 }}>
+                      <p style={{ fontSize: '0.8rem', color: '#302521', margin: 0 }}>
                         {isUploading ? 'Uploading...' : 'Click to upload — jpg, jpeg, png, webp (max 3MB)'}
                       </p>
                     </div>

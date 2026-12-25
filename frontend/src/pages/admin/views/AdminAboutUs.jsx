@@ -521,7 +521,12 @@ const ItemModal = ({ type, item, onClose, onSave }) => {
               </label>
             )}
             {type === 'offers' && (
-              <label>Image URL<input value={form.image || ''} onChange={(e) => set('image', e.target.value)} /></label>
+              <ImageField
+                label="Offer Image"
+                value={form.image || ''}
+                onChange={(v) => set('image', v)}
+                inputId="about-offer-modal-image"
+              />
             )}
           </>
         )}

@@ -16,18 +16,10 @@ const parseHexColor = (hex) => {
 
 const toRgba = (hex, alpha = 0.55) => {
   const rgb = parseHexColor(hex);
-  if (!rgb) return `rgba(15, 23, 42, ${alpha})`;
+  if (!rgb) return `rgba(14, 71, 101, ${alpha})`;
   return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
 };
 
-export const getBannerOverlayStyle = (banner, options = {}) => {
-  const color = banner?.overlayColor || options.overlayColor || '#0f172a';
-  const opacity =
-    banner?.overlayOpacity !== undefined && banner?.overlayOpacity !== null
-      ? Number(banner.overlayOpacity)
-      : options.overlayOpacity ?? 0.55;
-
-  return {
-    background: `linear-gradient(90deg, ${toRgba(color, opacity)} 0%, ${toRgba(color, Math.max(opacity - 0.2, 0.1))} 45%, ${toRgba(color, Math.max(opacity - 0.35, 0.05))} 100%)`,
-  };
-};
+export const getBannerOverlayStyle = () => ({
+  background: 'none',
+});

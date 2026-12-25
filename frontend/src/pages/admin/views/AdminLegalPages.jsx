@@ -185,7 +185,7 @@ const AdminLegalPages = () => {
           </div>
 
           {page.sections.length === 0 ? (
-            <p style={{ color: '#64748b', margin: '12px 0' }}>
+            <p style={{ color: '#302521', margin: '12px 0' }}>
               No sections yet. Click &ldquo;Add Section&rdquo; to create one.
             </p>
           ) : (

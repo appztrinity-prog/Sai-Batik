@@ -10,8 +10,6 @@ const SITE_URL = (process.env.VITE_SITE_URL || 'http://localhost:5173').replace(
 const routes = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/products', changefreq: 'daily', priority: '0.9' },
-  { path: '/food-corner', changefreq: 'daily', priority: '0.9' },
-  { path: '/vacancies', changefreq: 'weekly', priority: '0.8' },
   { path: '/faq', changefreq: 'monthly', priority: '0.7' },
   { path: '/contact-us', changefreq: 'monthly', priority: '0.8' },
   { path: '/about-us', changefreq: 'monthly', priority: '0.8' },
@@ -45,7 +43,6 @@ Disallow: /manager/
 Disallow: /login
 Disallow: /forgot-password
 Disallow: /reset-password
-Disallow: /careers/apply/
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;

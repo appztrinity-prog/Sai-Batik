@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import AboutUsCMS, { getDefaultAboutCMS } from '../models/AboutCMS.js';
 
 dotenv.config();
 
 const run = async () => {
-  await connectMongo();
+  connectSqlite();
 
   let about = await AboutUsCMS.findOne();
   if (!about) {

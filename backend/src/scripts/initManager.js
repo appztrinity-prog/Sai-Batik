@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
-import connectMongo from '../config/mongo.js';
+import connectSqlite, { disconnectSqlite } from '../config/sqlite.js';
 import Manager from '../models/Manager.js';
 
 dotenv.config();
 
 const seedManager = async () => {
-  await connectMongo();
+  connectSqlite();
 
   const email = process.env.SEED_MANAGER_EMAIL || 'manager@supermarket.com';
   const username = process.env.SEED_MANAGER_USERNAME || 'manager';

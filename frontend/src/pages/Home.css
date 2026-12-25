@@ -1,3 +1,13 @@
+.home-page {
+  position: relative;
+  overflow-x: hidden;
+}
+
+.home-page > *:not(.batik-artifacts-layer) {
+  position: relative;
+  z-index: 1;
+}
+
 /* Homepage-only mobile layout (320px–768px) */
 @media (max-width: 768px) {
   .home-page {

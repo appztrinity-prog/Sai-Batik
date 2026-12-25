@@ -25,7 +25,7 @@ const emptyForm = () => ({
   sideCardTitle: '',
   sideCardDescription: '',
   sideCardIcon: '',
-  overlayColor: '#0f172a',
+  overlayColor: '#302521',
   overlayOpacity: 0.55,
   displayOrder: 0,
   isActive: true,
@@ -120,7 +120,7 @@ export const AdminBanners = () => {
       sideCardTitle: banner.sideCardTitle || '',
       sideCardDescription: banner.sideCardDescription || '',
       sideCardIcon: banner.sideCardIcon || '',
-      overlayColor: banner.overlayColor || '#0f172a',
+      overlayColor: banner.overlayColor || '#302521',
       overlayOpacity: banner.overlayOpacity ?? 0.55,
       displayOrder: banner.displayOrder ?? 0,
       isActive: banner.isActive !== false,
@@ -315,8 +315,8 @@ export const AdminBanners = () => {
 
       {loading ? (
         <div style={{ background: 'white', padding: '40px', borderRadius: '16px', animation: 'pulse 1.5s infinite ease-in-out' }}>
-          <div style={{ height: '30px', width: '220px', background: '#cbd5e1', marginBottom: '20px' }} />
-          <div style={{ height: '150px', background: '#cbd5e1' }} />
+          <div style={{ height: '30px', width: '220px', background: '#F8F5EF', marginBottom: '20px' }} />
+          <div style={{ height: '150px', background: '#F8F5EF' }} />
         </div>
       ) : banners.length > 0 ? (
         <div className="table-responsive-wrapper">
