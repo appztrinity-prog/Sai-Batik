@@ -10,7 +10,7 @@ import { invalidateDashboardStats } from '../../../utils/dashboardStatsRefresh';
 import { CMS_IMAGE_ACCEPT, rejectInvalidCmsImageFile } from '../../../utils/imageUploadValidation';
 
 const MAX_PRODUCTS_LIMIT = 100;
-const MAX_PRODUCT_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_PRODUCT_IMAGE_BYTES = 3 * 1024 * 1024;
 const emptyColorVariant = () => ({ colorName: '', imageUrl: '' });
 
 export const AdminProducts = () => {
@@ -399,7 +399,7 @@ export const AdminProducts = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_PRODUCT_IMAGE_BYTES) {
-      addToast('Color product image size must not exceed 2MB', 'error');
+      addToast('Color product image size must not exceed 3MB', 'error');
       e.target.value = '';
       return;
     }
@@ -414,7 +414,7 @@ export const AdminProducts = () => {
       addToast('Color image uploaded successfully', 'success');
     } catch (err) {
       console.error('Image upload failed', err);
-      addToast(err.response?.data?.message || 'Failed to upload image (Max 2MB)', 'error');
+      addToast(err.response?.data?.message || 'Failed to upload image (Max 3MB)', 'error');
       handleColorFieldChange(index, 'imageUrl', '');
     }
   };
@@ -853,7 +853,7 @@ export const AdminProducts = () => {
 
                 <div className="admin-form-group">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <label style={{ margin: 0 }}>Colors & Related Color Images * (Max 2MB per image)</label>
+                    <label style={{ margin: 0 }}>Colors & Related Color Images * (Max 3MB per image)</label>
                     <button
                       type="button"
                       className="action-btn-secondary"
@@ -898,7 +898,7 @@ export const AdminProducts = () => {
                             className="action-btn-secondary"
                             style={{ padding: '6px 12px', fontSize: '0.82rem', cursor: 'pointer', margin: 0, whiteSpace: 'nowrap' }}
                           >
-                            Upload Image (≤2MB)
+                            Upload Image (≤3MB)
                           </label>
                           {variant.imageUrl && (
                             <img

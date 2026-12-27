@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as FiIcons from 'react-icons/fi';
-import { FaLeaf, FaFacebook, FaInstagram, FaWhatsapp, FaTiktok, FaYoutube } from 'react-icons/fa';
+import { FaFacebook, FaInstagram, FaWhatsapp, FaTiktok, FaYoutube } from 'react-icons/fa';
 import { useCMS } from '../context/CMSContext';
 import aboutUsService from '../services/aboutUsService';
 import { getImageUrl } from '../services/api';
@@ -15,12 +15,7 @@ const {
 
 const resolveIcon = (name, fallback = FiCalendar) => FiIcons[name] || fallback;
 
-const INTRO_PILLARS = [
-  { icon: FaLeaf, label: 'Fresh Products' },
-  { icon: FiGlobe, label: 'International Groceries' },
-  { icon: FiCoffee, label: 'Food Corner' },
-  { icon: FiHeadphones, label: 'Customer Service' },
-];
+const INTRO_PILLAR_ICONS = [FiAward, FiStar, FiHeart, FiIcons.FiCheck];
 
 const STORY_TIMELINE_ICONS = [FiCalendar, FiUsers, FiCoffee, FiAward];
 
@@ -132,9 +127,13 @@ const AboutPage = () => {
     return () => { active = false; };
   }, []);
 
-  const heroParagraphs = (about.heroParagraphs?.length
-    ? about.heroParagraphs
-    : (about.heroDescription || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean));
+  const heroParagraphs = (about.heroDescription || '')
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const heroPillars = (about.heroPillars || [])
+    .map((p) => String(p || '').trim())
+    .filter(Boolean);
 
   const storyTimeline = (about.storyTimeline || []).filter((item) => item.isActive !== false && item.isDeleted !== true);
   const activeMvpCards = (about.mvpCards || []).filter((item) => item.isActive !== false && item.isDeleted !== true);
@@ -145,7 +144,7 @@ const AboutPage = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   const phone = about.owner.phone || cmsData?.contactPhone || '+31659046526';
-  const email = cmsData?.contactEmail || 'info@winswereldwinkel.nl';
+  const email = about.owner.email || cmsData?.contactEmail || 'info@saibatik.lk';
   const address = about.owner.location || cmsData?.address || 'Leeuwenstraat 36, 1211 EV, Hilversum';
   const phoneHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
   const emailHref = `mailto:${email}`;
@@ -177,14 +176,19 @@ const AboutPage = () => {
                     <p key={para.slice(0, 40)}>{highlightKeywords(para, highlightWords)}</p>
                   ))}
                 </div>
-                <div className="about-intro-pillars">
-                  {INTRO_PILLARS.map(({ icon: Icon, label }) => (
-                    <div className="about-pillar" key={label}>
-                      <span className="about-pillar-icon" aria-hidden="true"><Icon /></span>
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
+                {heroPillars.length > 0 && (
+                  <div className="about-intro-pillars">
+                    {heroPillars.map((label, idx) => {
+                      const Icon = INTRO_PILLAR_ICONS[idx % INTRO_PILLAR_ICONS.length];
+                      return (
+                        <div className="about-pillar" key={`${label}-${idx}`}>
+                          <span className="about-pillar-icon" aria-hidden="true"><Icon /></span>
+                          <span>{label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="about-intro-actions">
                   <Link to={about.button1Url || '/products'} className="about-btn about-btn-primary">
                     {about.button1Text || 'Explore Products'}

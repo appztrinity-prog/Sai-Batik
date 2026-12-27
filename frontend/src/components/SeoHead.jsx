@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useCMS } from '../context/CMSContext';
+import { getImageUrl } from '../services/api';
 import { getSeoForPath } from '../seo/seoConfig';
 import {
   BUSINESS,
@@ -87,7 +89,15 @@ const buildLocalBusinessSchema = () => ({
 
 const SeoHead = () => {
   const { pathname } = useLocation();
+  const { cmsData } = useCMS();
   const seo = getSeoForPath(pathname);
+
+  useEffect(() => {
+    const logoHref = cmsData?.logo ? getImageUrl(cmsData.logo) : '/logo.png';
+    upsertLink('icon', logoHref);
+    upsertLink('shortcut icon', logoHref);
+    upsertLink('apple-touch-icon', logoHref);
+  }, [cmsData?.logo]);
 
   useEffect(() => {
     if (!seo) return undefined;

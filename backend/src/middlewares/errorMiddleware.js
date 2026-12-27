@@ -37,17 +37,7 @@ export const errorHandler = (err, req, res, next) => {
   if (err.name === 'MulterError') {
     statusCode = 400;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      if (
-        req.originalUrl?.includes('home-banner') ||
-        req.originalUrl?.includes('/banner') ||
-        req.originalUrl?.includes('announcement')
-      ) {
-        message = 'Banner image file size must not exceed 5MB';
-      } else if (req.originalUrl?.includes('product')) {
-        message = 'Product image file size must not exceed 2MB';
-      } else {
-        message = 'Image file size must not exceed 3MB';
-      }
+      message = 'Image file size must not exceed 3MB';
     } else {
       message = err.message;
     }

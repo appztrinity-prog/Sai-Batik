@@ -10,6 +10,221 @@
 
 /* Homepage-only mobile layout (320px–768px) */
 @media (max-width: 768px) {
+  /* ── Hero: compact, readable, brand-colored ── */
+  .home-page .hero {
+    min-height: 0;
+    padding: 16px 0 28px;
+    margin-top: var(--header-height-mobile, 72px);
+  }
+
+  .home-page .hero-content {
+    padding: 0 16px;
+  }
+
+  .home-page .left-hero-card {
+    padding: 20px 18px;
+    border-radius: 16px;
+    background: rgba(248, 245, 239, 0.94);
+    border: 1px solid #e69f2e;
+    box-shadow: 0 10px 28px rgba(14, 71, 101, 0.22);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .home-page .hero-title {
+    font-size: clamp(1.65rem, 8vw, 2.1rem);
+    line-height: 1.12;
+    letter-spacing: 0;
+  }
+
+  .home-page .hero-subtitle {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 12px 0 18px;
+  }
+
+  .home-page .hero-buttons {
+    gap: 10px;
+  }
+
+  .home-page .hero-btn,
+  .home-page .hero-buttons .btn-primary,
+  .home-page .hero-buttons .btn-secondary {
+    min-height: 46px;
+    height: 46px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+  }
+
+  .home-page .right-time-card {
+    margin-top: 16px;
+  }
+
+  .home-page .hero-timings-card {
+    padding: 14px 14px 8px;
+    border-radius: 14px;
+  }
+
+  /* Hero animated artifacts: smaller & subtler on mobile */
+  .home-page .hero-batik-circle-main {
+    top: -50px;
+    right: -50px;
+    width: 180px;
+    height: 180px;
+    opacity: 0.22;
+  }
+
+  .home-page .hero-batik-circle-secondary {
+    width: 120px;
+    height: 120px;
+    bottom: -40px;
+    left: -40px;
+    opacity: 0.16;
+  }
+
+  .home-page .hero-batik-spark {
+    display: none;
+  }
+
+  /* Floating page artifacts: tiny, low-opacity, never block content */
+  .home-page .batik-artifact {
+    opacity: 0.08;
+  }
+
+  .home-page .batik-artifact--top-right {
+    width: 100px;
+    height: 100px;
+  }
+
+  .home-page .batik-artifact--mid-left,
+  .home-page .batik-artifact--mid-right,
+  .home-page .batik-artifact--lower-left {
+    width: 80px;
+    height: 80px;
+  }
+
+  /* Heritage ribbon */
+  .home-page .batik-heritage-ribbon {
+    padding: 10px 0;
+  }
+
+  .home-page .batik-ribbon-group {
+    gap: 24px;
+    padding-right: 24px;
+  }
+
+  .home-page .batik-ribbon-item {
+    font-size: 0.74rem;
+    gap: 8px;
+  }
+
+  .home-page .batik-ribbon-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Featured product cards inside swiper */
+  .home-page .store-product-card,
+  .home-page .store-product-card--minimal {
+    min-height: 0;
+  }
+
+  .home-page .store-product-image-wrap,
+  .home-page .store-product-card--minimal .store-product-image-wrap {
+    height: 210px;
+  }
+
+  .home-page .store-product-card--minimal .store-product-image {
+    height: 100%;
+  }
+
+  .home-page .store-product-body {
+    padding: 12px 14px 14px;
+  }
+
+  .home-page .store-product-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-page .store-product-details-btn,
+  .home-page .store-product-enquiry-btn {
+    flex: 1 1 130px;
+    height: 44px;
+    font-size: 0.85rem;
+  }
+
+  .home-page .featured-section-title,
+  .home-page .section-title {
+    text-align: left;
+  }
+
+  .home-page .view-all-btn {
+    width: 100%;
+    text-align: center;
+    min-height: 44px;
+  }
+
+  .home-page .promotions-grid > * {
+    min-width: 0;
+  }
+
+  .home-page img {
+    max-width: 100%;
+  }
+
+  .home-page .about-image-container-modern {
+    height: 220px;
+  }
+}
+
+/* Small phones (≤ 400px) */
+@media (max-width: 400px) {
+  .home-page .container,
+  .home-page .about .container,
+  .home-page .promotions .container,
+  .home-page .featured-products .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .home-page .hero-content {
+    padding: 0 12px;
+  }
+
+  .home-page .left-hero-card {
+    padding: 16px 14px;
+  }
+
+  .home-page .hero-title {
+    font-size: 1.5rem;
+  }
+
+  .home-page .features {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .home-page .store-product-image-wrap,
+  .home-page .store-product-card--minimal .store-product-image-wrap {
+    height: 190px;
+  }
+
+  .home-page .store-product-details-btn,
+  .home-page .store-product-enquiry-btn {
+    flex: 1 1 100%;
+  }
+
+  .home-page .modern-promo-content {
+    padding: 20px 14px;
+  }
+
+  .home-page .review-card {
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 768px) {
   .home-page {
     overflow-x: hidden;
   }

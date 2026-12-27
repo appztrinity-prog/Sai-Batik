@@ -6,7 +6,12 @@ import aboutUsService from '../../../services/aboutUsService';
 import { getImageUrl } from '../../../services/api';
 import { emptyAboutPageForm, mergeAboutPage } from '../../../constants/aboutPageDefaults';
 import { isValidAboutImageFile, isValidAboutImageDataUrl } from '../../../utils/aboutImageValidation';
-import { CMS_IMAGE_ACCEPT, CMS_IMAGE_UPLOAD_ERROR } from '../../../utils/imageUploadValidation';
+import {
+  CMS_IMAGE_ACCEPT,
+  CMS_IMAGE_UPLOAD_ERROR,
+  MAX_IMAGE_UPLOAD_SIZE_BYTES,
+  MAX_IMAGE_UPLOAD_SIZE_ERROR,
+} from '../../../utils/imageUploadValidation';
 import { useToast } from '../../../context/ToastContext';
 import './AdminAboutUs.css';
 
@@ -50,6 +55,7 @@ const InvalidFileTypeModal = ({ onClose }) => (
 
 const ImageField = ({ label, value, onChange, inputId }) => {
   const [showInvalidModal, setShowInvalidModal] = useState(false);
+  const [sizeError, setSizeError] = useState('');
   const hasPreview = Boolean(
     value && (!value.startsWith('data:') || isValidAboutImageDataUrl(value))
   );
@@ -60,10 +66,16 @@ const ImageField = ({ label, value, onChange, inputId }) => {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
+    setSizeError('');
     if (!file) return;
 
     if (!isValidAboutImageFile(file)) {
       setShowInvalidModal(true);
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_UPLOAD_SIZE_BYTES) {
+      setSizeError(MAX_IMAGE_UPLOAD_SIZE_ERROR);
       return;
     }
 
@@ -74,7 +86,7 @@ const ImageField = ({ label, value, onChange, inputId }) => {
 
   return (
     <div className="about-admin-field">
-      <label htmlFor={inputId}>{label}</label>
+      <label htmlFor={inputId}>{label} (Max 3MB)</label>
       {preview && (
         <div className="about-admin-image-preview">
           <img src={preview} alt={label} />
@@ -86,6 +98,11 @@ const ImageField = ({ label, value, onChange, inputId }) => {
         accept={CMS_IMAGE_ACCEPT}
         onChange={handleFileChange}
       />
+      {sizeError && (
+        <p style={{ color: '#b91c1c', fontSize: '0.82rem', margin: '6px 0 0', fontWeight: 600 }}>
+          {sizeError}
+        </p>
+      )}
       {showInvalidModal && (
         <InvalidFileTypeModal onClose={() => setShowInvalidModal(false)} />
       )}
@@ -269,14 +286,6 @@ export const AdminAboutUs = () => {
           <h1>About Us Management</h1>
           <p>Manage all content on the public About Us page.</p>
         </div>
-        <div className="about-admin-header-actions">
-          <a href="/about" target="_blank" rel="noreferrer" className="about-admin-btn outline">
-            <FaExternalLinkAlt /> Preview Page
-          </a>
-          <button type="button" className="about-admin-btn primary" onClick={handleSave} disabled={saving}>
-            <FaSave /> {saving ? 'Saving...' : 'Save Changes'}
-          </button>
-        </div>
       </header>
 
       <nav className="about-admin-tabs">
@@ -307,36 +316,34 @@ export const AdminAboutUs = () => {
               <label>Highlight Heading Text</label>
               <input value={aboutPage.heroHighlight} onChange={(e) => updateField('heroHighlight', e.target.value)} />
             </div>
+            <div className="about-admin-field full">
+              <label>Description</label>
+              <textarea
+                rows={5}
+                value={aboutPage.heroDescription || ''}
+                onChange={(e) => updateField('heroDescription', e.target.value)}
+                placeholder="Write the introduction description..."
+              />
+            </div>
             {[0, 1, 2, 3].map((i) => (
-              <div className="about-admin-field full" key={`para-${i}`}>
-                <label>{`Description Paragraph ${i + 1}`}</label>
-                <textarea
-                  rows={3}
-                  value={aboutPage.heroParagraphs?.[i] || ''}
+              <div className="about-admin-field" key={`pillar-${i}`}>
+                <label>{`Highlight Item ${i + 1}`}</label>
+                <input
+                  value={aboutPage.heroPillars?.[i] || ''}
                   onChange={(e) => {
-                    const paragraphs = [...(aboutPage.heroParagraphs || [])];
-                    paragraphs[i] = e.target.value;
-                    updateField('heroParagraphs', paragraphs);
+                    const pillars = [
+                      aboutPage.heroPillars?.[0] || '',
+                      aboutPage.heroPillars?.[1] || '',
+                      aboutPage.heroPillars?.[2] || '',
+                      aboutPage.heroPillars?.[3] || '',
+                    ];
+                    pillars[i] = e.target.value;
+                    updateField('heroPillars', pillars);
                   }}
+                  placeholder={`e.g. Highlight ${i + 1}`}
                 />
               </div>
             ))}
-            <div className="about-admin-field">
-              <label>Button 1 Text</label>
-              <input value={aboutPage.button1Text} onChange={(e) => updateField('button1Text', e.target.value)} />
-            </div>
-            <div className="about-admin-field">
-              <label>Button 1 URL</label>
-              <input value={aboutPage.button1Url} onChange={(e) => updateField('button1Url', e.target.value)} />
-            </div>
-            <div className="about-admin-field">
-              <label>Button 2 Text</label>
-              <input value={aboutPage.button2Text} onChange={(e) => updateField('button2Text', e.target.value)} />
-            </div>
-            <div className="about-admin-field">
-              <label>Button 2 URL</label>
-              <input value={aboutPage.button2Url} onChange={(e) => updateField('button2Url', e.target.value)} />
-            </div>
             <div className="about-admin-field">
               <label>Serving Since Badge Text</label>
               <input value={aboutPage.heroBadge} onChange={(e) => updateField('heroBadge', e.target.value)} />
@@ -387,6 +394,10 @@ export const AdminAboutUs = () => {
             <div className="about-admin-field">
               <label>Phone Number</label>
               <input value={aboutPage.owner?.phone || ''} onChange={(e) => updateField('owner.phone', e.target.value)} />
+            </div>
+            <div className="about-admin-field">
+              <label>Email</label>
+              <input type="email" value={aboutPage.owner?.email || ''} onChange={(e) => updateField('owner.email', e.target.value)} placeholder="founder@example.com" />
             </div>
             <div className="about-admin-field">
               <label>Address</label>
@@ -472,6 +483,15 @@ export const AdminAboutUs = () => {
             )}
           </>
         )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+          <button type="button" className="about-admin-btn outline" onClick={loadData} disabled={saving}>
+            Cancel
+          </button>
+          <button type="button" className="about-admin-btn primary" onClick={handleSave} disabled={saving}>
+            <FaSave /> {saving ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
       </div>
 
       {modal && (

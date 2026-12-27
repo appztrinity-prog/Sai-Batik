@@ -589,9 +589,6 @@ export const AdminOffers = () => {
                   </td>
                   <td data-label="Actions" className="admin-actions-cell">
                     <div className="cell-actions">
-                      <button className="btn-action-cell" onClick={() => setPreviewOffer(offer)} title="Preview Offer" style={{ color: '#0ea5e9' }}>
-                        <FaEye />
-                      </button>
                       <button className="btn-action-cell edit" onClick={() => openEditModal(offer)} title="Edit Offer">
                         <FaEdit />
                       </button>
@@ -828,16 +825,6 @@ export const AdminOffers = () => {
                   <label>Hero Description</label>
                   <textarea name="heroDescription" value={bannerData.heroDescription} onChange={handleBannerChange} rows={2} />
                 </div>
-                <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                  <div>
-                    <label>Hero Button Text</label>
-                    <input type="text" name="heroButtonText" value={bannerData.heroButtonText} onChange={handleBannerChange} />
-                  </div>
-                  <div>
-                    <label>Hero Button Link</label>
-                    <input type="text" name="heroButtonLink" value={bannerData.heroButtonLink} onChange={handleBannerChange} />
-                  </div>
-                </div>
               </div>
 
               <div className="modal-footer">
@@ -847,46 +834,6 @@ export const AdminOffers = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* Preview Modal */}
-      {previewOffer && (
-        <div className="admin-modal-overlay" onClick={() => setPreviewOffer(null)} role="presentation">
-          <div className="admin-modal-container" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3>Offer Preview</h3>
-              <button type="button" className="modal-close-btn" onClick={() => setPreviewOffer(null)} aria-label="Close modal">&times;</button>
-            </div>
-            <div className="modal-body">
-              <div className="offer-card offer-card--preview">
-                <div className="offer-card-image-wrap">
-                  <img
-                    src={getImageUrl(previewOffer.image || previewOffer.imageUrl)}
-                    alt={previewOffer.title}
-                    className="offer-card-image"
-                    onError={(e) => { e.target.src = FALLBACK_IMAGE; }}
-                  />
-                  {previewOffer.category && (
-                    <span className="offer-card-category-badge">{previewOffer.category}</span>
-                  )}
-                  {previewOffer.isExpired && <span className="offer-card-expired">Expired</span>}
-                </div>
-                <div className="offer-card-body">
-                  <h3 className="offer-card-title">{previewOffer.title}</h3>
-                  <span className={`offer-card-type-badge ${(previewOffer.offerDepartment || previewOffer.offerType) === 'Food Corner' ? 'offer-card-type-badge--food' : 'offer-card-type-badge--supermarket'}`}>
-                    {(previewOffer.offerDepartment || previewOffer.offerType) === 'Food Corner' ? '🍽 Food Corner' : '🛒 Supermarket'}
-                  </span>
-                  {previewOffer.endDate && (
-                    <p className="offer-card-validity">Valid Till: {formatDateLabel(previewOffer.endDate)}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="action-btn-secondary" onClick={() => setPreviewOffer(null)}>Close</button>
-            </div>
           </div>
         </div>
       )}

@@ -146,8 +146,8 @@ export const AdminBanners = () => {
     if (!file) return;
     if (rejectInvalidCmsImageFile(file, (msg) => addToast(msg, 'error'), e.target)) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      addToast('Banner image must be 5MB or smaller', 'error');
+    if (file.size > 3 * 1024 * 1024) {
+      addToast('Banner image must be 3MB or smaller', 'error');
       return;
     }
 
@@ -475,7 +475,7 @@ export const AdminBanners = () => {
                       <label htmlFor="banner-image-file" style={{ cursor: 'pointer', margin: 0 }}>
                         <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--admin-sidebar-active)' }}>
                           <FaImage style={{ marginRight: '6px' }} />
-                          {isUploading ? 'Uploading...' : 'Browse JPG, PNG, WEBP (max 5MB)'}
+                          {isUploading ? 'Uploading...' : 'Browse JPG, PNG, WEBP (max 3MB)'}
                         </p>
                       </label>
                     </div>
@@ -510,17 +510,6 @@ export const AdminBanners = () => {
 
                   <div className="admin-form-group row-split">
                     <div>
-                      <label>Button Text</label>
-                      <input type="text" name="buttonText" value={formData.buttonText} onChange={handleChange} maxLength={80} />
-                    </div>
-                    <div>
-                      <label>Button URL</label>
-                      <input type="text" name="buttonUrl" value={formData.buttonUrl} onChange={handleChange} />
-                    </div>
-                  </div>
-
-                  <div className="admin-form-group row-split">
-                    <div>
                       <label>Side Card Title</label>
                       <input type="text" name="sideCardTitle" value={formData.sideCardTitle} onChange={handleChange} maxLength={120} placeholder="e.g. Open Time (home page)" />
                     </div>
@@ -535,65 +524,11 @@ export const AdminBanners = () => {
                     <input type="text" name="sideCardDescription" value={formData.sideCardDescription} onChange={handleChange} maxLength={300} />
                   </div>
 
-                  <div className="admin-form-group row-split">
-                    <div>
-                      <label>Overlay Color</label>
-                      <input type="color" name="overlayColor" value={formData.overlayColor} onChange={handleChange} />
-                    </div>
-                    <div>
-                      <label>Overlay Opacity ({formData.overlayOpacity})</label>
-                      <input
-                        type="range"
-                        name="overlayOpacity"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={formData.overlayOpacity}
-                        onChange={handleChange}
-                      />
-                    </div>
-                  </div>
-
                   <div className="admin-form-group">
                     <label className="admin-checkbox-label">
                       <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} />
                       Active Status
                     </label>
-                  </div>
-                </div>
-
-                <div className="admin-banner-preview-panel">
-                  <h4 className="admin-section-title">Preview</h4>
-                  <div
-                    className="admin-banner-live-preview"
-                    style={{ backgroundImage: `url('${previewImage}')` }}
-                  >
-                    <div
-                      className="admin-banner-live-overlay"
-                      style={getBannerOverlayStyle(formData)}
-                    />
-                    <div className="admin-banner-live-content">
-                      {formData.badgeText ? (
-                        <span className="admin-banner-live-badge">{formData.badgeText}</span>
-                      ) : null}
-                      <h4 className="admin-banner-live-title">
-                        {formData.title || 'Title'}
-                        {formData.highlightedTitle ? (
-                          <>
-                            <br />
-                            <span className="admin-banner-live-highlight">{formData.highlightedTitle}</span>
-                          </>
-                        ) : null}
-                      </h4>
-                      {formData.description ? (
-                        <p className="admin-banner-live-desc">{formData.description}</p>
-                      ) : null}
-                      <div className="admin-banner-live-buttons">
-                        {formData.buttonText ? (
-                          <span className="admin-banner-live-btn">{formData.buttonText}</span>
-                        ) : null}
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>

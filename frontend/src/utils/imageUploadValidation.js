@@ -41,14 +41,21 @@ export const isValidCmsImageFile = (file) => {
 export const isValidCmsImageDataUrl = (value) =>
   typeof value === 'string' && CMS_IMAGE_DATA_URL.test(value);
 
+export const MAX_IMAGE_UPLOAD_SIZE_MB = 3;
+export const MAX_IMAGE_UPLOAD_SIZE_BYTES = MAX_IMAGE_UPLOAD_SIZE_MB * 1024 * 1024;
+export const MAX_IMAGE_UPLOAD_SIZE_ERROR = `Image file size must not exceed ${MAX_IMAGE_UPLOAD_SIZE_MB}MB.`;
+
 export const validateCmsImageFile = (file) => {
   if (!file) {
     return { valid: false, error: CMS_IMAGE_UPLOAD_ERROR };
   }
-  if (isValidCmsImageFile(file)) {
-    return { valid: true, error: null };
+  if (!isValidCmsImageFile(file)) {
+    return { valid: false, error: CMS_IMAGE_UPLOAD_ERROR };
   }
-  return { valid: false, error: CMS_IMAGE_UPLOAD_ERROR };
+  if (file.size > MAX_IMAGE_UPLOAD_SIZE_BYTES) {
+    return { valid: false, error: MAX_IMAGE_UPLOAD_SIZE_ERROR };
+  }
+  return { valid: true, error: null };
 };
 
 export const rejectInvalidCmsImageFile = (file, onError, inputEl) => {

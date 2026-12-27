@@ -37,13 +37,13 @@ const createStorage = (subdir) =>
 
 export const aboutImageUpload = multer({
   storage: createStorage('about'),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 3 * 1024 * 1024 },
   fileFilter: aboutImageMimeFilter,
 });
 
 export const genericImageUpload = multer({
   storage: createStorage('about'),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 3 * 1024 * 1024 },
   fileFilter: imageFilter,
 });
 
@@ -89,7 +89,7 @@ export const aboutUsImageUpload = multer({
 
 export const footerLogoUpload = multer({
   storage: createStorage('footer'),
-  limits: { fileSize: 2 * 1024 * 1024 },
+  limits: { fileSize: 3 * 1024 * 1024 },
   fileFilter: footerLogoFilter,
 });
 

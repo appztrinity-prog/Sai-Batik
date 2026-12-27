@@ -720,7 +720,6 @@ export const AdminOffersManager = () => {
                       <td data-label="Created"><span style={{ fontSize: '0.82rem', color: '#302521' }}>{formatDate(offer.createdAt)}</span></td>
                       <td data-label="Actions" className="admin-actions-cell">
                         <div className="cell-actions">
-                          <button className="btn-action-cell view" onClick={() => setPreviewOffer(offer)} title="Preview"><FaEye /></button>
                           <button className="btn-action-cell edit" onClick={() => openEditOffer(offer)} title="Edit"><FaEdit /></button>
                           <button className="btn-action-cell" onClick={() => toggleActive(offer)} title={offer.active ? 'Disable' : 'Enable'} style={{ color: offer.active ? '#16a34a' : '#94a3b8' }}>
                             {offer.active ? <FaToggleOn /> : <FaToggleOff />}
@@ -822,18 +821,6 @@ export const AdminOffersManager = () => {
             <div className="admin-form-group"><label>Main Title</label><input type="text" name="title" value={heroForm.title} onChange={handleHeroChange} /></div>
             <div className="admin-form-group"><label>Subtitle</label><input type="text" name="subtitle" value={heroForm.subtitle} onChange={handleHeroChange} /></div>
             <div className="admin-form-group"><label>Description</label><textarea name="description" rows={2} value={heroForm.description} onChange={handleHeroChange} /></div>
-            <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              <div><label>Primary Button Text</label><input type="text" name="primaryText" value={heroForm.primaryText} onChange={handleHeroChange} /></div>
-              <div><label>Primary Button URL</label><input type="text" name="primaryUrl" value={heroForm.primaryUrl} onChange={handleHeroChange} /></div>
-            </div>
-            <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              <div><label>Secondary Button Text</label><input type="text" name="secondaryText" value={heroForm.secondaryText} onChange={handleHeroChange} /></div>
-              <div><label>Secondary Button URL</label><input type="text" name="secondaryUrl" value={heroForm.secondaryUrl} onChange={handleHeroChange} /></div>
-            </div>
-            <div className="admin-form-group">
-              <label>Overlay Opacity: {heroForm.overlay}%</label>
-              <input type="range" min="0" max="90" name="overlay" value={heroForm.overlay} onChange={handleHeroChange} className="offm-range" />
-            </div>
             <div className="admin-form-group row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'end' }}>
               <div>
                 <label>Text Position</label>
@@ -851,30 +838,12 @@ export const AdminOffersManager = () => {
                 </span>
               </label>
             </div>
-            <button type="submit" className="action-btn-primary" style={{ marginTop: 8 }} disabled={heroSaving}>
-              {heroSaving ? 'Saving…' : 'Save Hero Banner'}
-            </button>
-          </form>
-
-          <div className="offm-banner-preview-wrap">
-            <span className="offm-preview-label">Live Preview</span>
-            <div
-              className={`offm-hero-preview pos-${heroForm.textPosition}`}
-              style={{ backgroundImage: `url(${heroForm.image ? getImageUrl(heroForm.image) : FALLBACK_IMAGE})` }}
-            >
-              <div className="offm-hero-overlay" style={{ opacity: heroForm.overlay / 100 }} />
-              <div className="offm-hero-content">
-                <span className="offm-hero-eyebrow">{heroForm.subtitle}</span>
-                <h2>{heroForm.title}</h2>
-                <p>{heroForm.description}</p>
-                <div className="offm-hero-btns">
-                  {heroForm.primaryText && <span className="offm-hero-btn primary">{heroForm.primaryText}</span>}
-                  {heroForm.secondaryText && <span className="offm-hero-btn secondary">{heroForm.secondaryText}</span>}
-                </div>
-              </div>
-              {!heroForm.active && <span className="offm-disabled-flag">Disabled</span>}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+              <button type="submit" className="action-btn-primary" disabled={heroSaving}>
+                {heroSaving ? 'Saving…' : 'Save Hero Banner'}
+              </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 
@@ -1004,45 +973,6 @@ export const AdminOffersManager = () => {
           </div>
         </div>
       )}
-
-      {/* Preview Drawer */}
-      <div className={`offm-drawer-overlay ${previewOffer ? 'open' : ''}`} onClick={() => setPreviewOffer(null)} role="presentation" />
-      <aside className={`offm-drawer ${previewOffer ? 'open' : ''}`} aria-hidden={!previewOffer}>
-        {previewOffer && (
-          <>
-            <div className="offm-drawer-header">
-              <h3>Offer Preview</h3>
-              <button type="button" className="modal-close-btn" onClick={() => setPreviewOffer(null)} aria-label="Close"><FaTimes /></button>
-            </div>
-            <div className="offm-drawer-body">
-              <div className="offm-preview-card">
-                <div className="offm-preview-media">
-                  <img src={previewOffer.image || FALLBACK_IMAGE} alt={previewOffer.title} onError={(e) => { e.target.src = FALLBACK_IMAGE; }} />
-                  <span className="offm-preview-badge">{discountLabel(previewOffer)}</span>
-                  {isExpired(previewOffer) && <span className="offm-preview-expired">Expired</span>}
-                </div>
-                <div className="offm-preview-info">
-                  <span className="offm-cat-pill">{previewOffer.category}</span>
-                  <h3>{previewOffer.title}</h3>
-                  {previewOffer.subtitle && <p className="offm-preview-sub">{previewOffer.subtitle}</p>}
-                  {previewOffer.description && <p className="offm-preview-desc">{previewOffer.description}</p>}
-                  {(previewOffer.offerPrice || previewOffer.originalPrice) && (
-                    <div className="offm-preview-price">
-                      {previewOffer.offerPrice != null && <span className="now">LKR {Number(previewOffer.offerPrice).toFixed(2)}</span>}
-                      {previewOffer.originalPrice != null && <span className="was">LKR {Number(previewOffer.originalPrice).toFixed(2)}</span>}
-                    </div>
-                  )}
-                  <p className="offm-preview-validity"><FaCalendarAlt /> Valid: {formatDate(previewOffer.startDate)} → {formatDate(previewOffer.endDate)}</p>
-                  <div className="offm-preview-actions">
-                    <span className="offm-hero-btn primary">Enquiry</span>
-                  </div>
-                </div>
-              </div>
-              <p className="offm-preview-note">This is exactly how the offer card will appear on the website.</p>
-            </div>
-          </>
-        )}
-      </aside>
 
       {/* Delete Offer Confirmation */}
       {deleteTarget && (

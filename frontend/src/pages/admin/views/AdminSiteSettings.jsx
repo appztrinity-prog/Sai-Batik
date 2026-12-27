@@ -292,8 +292,8 @@ export const AdminSiteSettings = () => {
     if (!file) return;
     if (rejectInvalidCmsImageFile(file, (msg) => addToast(msg, 'error'), e.target)) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-        addToast('File too large. Max size is 2MB.', 'error');
+    if (file.size > 3 * 1024 * 1024) {
+        addToast('File too large. Max size is 3MB.', 'error');
         return;
       }
       const reader = new FileReader();
@@ -494,7 +494,7 @@ export const AdminSiteSettings = () => {
                     />
                     <label htmlFor="logo-file" style={{ cursor: 'pointer', margin: 0 }}>
                       <FaUpload className="upload-icon" style={{ fontSize: '1.5rem', marginBottom: '4px' }} />
-                      <p style={{ fontSize: '0.8rem', color: '#302521' }}>Select store logo image (Max 2MB)</p>
+                      <p style={{ fontSize: '0.8rem', color: '#302521' }}>Select store logo image (Max 3MB)</p>
                     </label>
                   </div>
                 </div>
@@ -520,6 +520,9 @@ export const AdminSiteSettings = () => {
                   placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
                   required
                 />
+                <p className="admin-field-hint">
+                  Shared across the Home page hero, Contact Us page, and Footer.
+                </p>
               </div>
             </div>
           )}
@@ -558,26 +561,14 @@ export const AdminSiteSettings = () => {
                     />
                   </div>
                 </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Phone Subtext</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.phoneSubtext}
-                      onChange={(e) => updateContactPage('phoneSubtext', e.target.value)}
-                      placeholder="Leave empty to use: Supermarket: [opening hours]"
-                    />
-                    <p className="admin-field-hint">Shown under phone on contact page. Empty = auto supermarket hours.</p>
-                  </div>
-                  <div>
-                    <label>Email Subtext</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.emailNote}
-                      onChange={(e) => updateContactPage('emailNote', e.target.value)}
-                      placeholder="We reply within 24 hours"
-                    />
-                  </div>
+                <div className="admin-form-group">
+                  <label>Email Subtext</label>
+                  <input
+                    type="text"
+                    value={formData.contactPage.emailNote}
+                    onChange={(e) => updateContactPage('emailNote', e.target.value)}
+                    placeholder="We reply within 24 hours"
+                  />
                 </div>
                 <div className="admin-form-group">
                   <label>Store Name (Location Line 1)</label>
@@ -602,17 +593,6 @@ export const AdminSiteSettings = () => {
                   />
                 </div>
                 <div className="admin-form-group">
-                  <label>Store Opening Hours</label>
-                  <textarea
-                    name="supermarketTimings"
-                    value={formData.supermarketTimings}
-                    onChange={handleChange}
-                    rows={3}
-                    placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                    required
-                  />
-                </div>
-                <div className="admin-form-group">
                   <label>Holiday Hours Note</label>
                   <input
                     type="text"
@@ -624,157 +604,7 @@ export const AdminSiteSettings = () => {
               </div>
 
               <div className="settings-subsection">
-                <h4>2. Page Hero</h4>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Hero Badge</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.heroBadge}
-                      onChange={(e) => updateContactPage('heroBadge', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label>Hero Title</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.heroTitle}
-                      onChange={(e) => updateContactPage('heroTitle', e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Hero Subtitle</label>
-                  <input
-                    type="text"
-                    value={formData.contactPage.heroSubtitle}
-                    onChange={(e) => updateContactPage('heroSubtitle', e.target.value)}
-                  />
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Hero Feature 1</label>
-                    <input type="text" value={formData.contactPage.heroFeature1} onChange={(e) => updateContactPage('heroFeature1', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Hero Feature 2</label>
-                    <input type="text" value={formData.contactPage.heroFeature2} onChange={(e) => updateContactPage('heroFeature2', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Hero Feature 3</label>
-                    <input type="text" value={formData.contactPage.heroFeature3} onChange={(e) => updateContactPage('heroFeature3', e.target.value)} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-subsection">
-                <h4>3. Contact Information Card</h4>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Info Card Title</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.infoCardTitle}
-                      onChange={(e) => updateContactPage('infoCardTitle', e.target.value)}
-                      placeholder="Contact Information"
-                    />
-                  </div>
-                  <div>
-                    <label>Info Card Subtitle</label>
-                    <input
-                      type="text"
-                      value={formData.contactPage.infoCardSubtitle}
-                      onChange={(e) => updateContactPage('infoCardSubtitle', e.target.value)}
-                      placeholder="Find our phone, email, location..."
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-subsection">
-                <h4>4. Send Us a Message Form</h4>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Form Title</label>
-                    <input type="text" value={formData.contactPage.formTitle} onChange={(e) => updateContactPage('formTitle', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Submit Button Text</label>
-                    <input type="text" value={formData.contactPage.submitButtonText} onChange={(e) => updateContactPage('submitButtonText', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Form Subtitle</label>
-                  <input type="text" value={formData.contactPage.formSubtitle} onChange={(e) => updateContactPage('formSubtitle', e.target.value)} />
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Full Name Label</label>
-                    <input type="text" value={formData.contactPage.nameLabel} onChange={(e) => updateContactPage('nameLabel', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Full Name Placeholder</label>
-                    <input type="text" value={formData.contactPage.namePlaceholder} onChange={(e) => updateContactPage('namePlaceholder', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Email Label</label>
-                    <input type="text" value={formData.contactPage.emailLabel} onChange={(e) => updateContactPage('emailLabel', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Email Placeholder</label>
-                    <input type="text" value={formData.contactPage.emailPlaceholder} onChange={(e) => updateContactPage('emailPlaceholder', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Phone Label</label>
-                    <input type="text" value={formData.contactPage.phoneLabel} onChange={(e) => updateContactPage('phoneLabel', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Phone Placeholder</label>
-                    <input type="text" value={formData.contactPage.phonePlaceholder} onChange={(e) => updateContactPage('phonePlaceholder', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Subject Label</label>
-                    <input type="text" value={formData.contactPage.subjectLabel} onChange={(e) => updateContactPage('subjectLabel', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Subject Placeholder</label>
-                    <input type="text" value={formData.contactPage.subjectPlaceholder} onChange={(e) => updateContactPage('subjectPlaceholder', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Message Label</label>
-                    <input type="text" value={formData.contactPage.messageLabel} onChange={(e) => updateContactPage('messageLabel', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Message Placeholder</label>
-                    <input type="text" value={formData.contactPage.messagePlaceholder} onChange={(e) => updateContactPage('messagePlaceholder', e.target.value)} />
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Privacy Note (below form)</label>
-                  <input type="text" value={formData.contactPage.privacyNote} onChange={(e) => updateContactPage('privacyNote', e.target.value)} />
-                </div>
-              </div>
-
-              <div className="settings-subsection">
-                <h4>4. Help Box &amp; Map</h4>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Help Box Title</label>
-                    <input type="text" value={formData.contactPage.helpBoxText} onChange={(e) => updateContactPage('helpBoxText', e.target.value)} />
-                  </div>
-                  <div>
-                    <label>Help Box Subtext</label>
-                    <input type="text" value={formData.contactPage.helpBoxSubtext} onChange={(e) => updateContactPage('helpBoxSubtext', e.target.value)} />
-                  </div>
-                </div>
+                <h4>2. Map Location</h4>
                 <div className="admin-form-group">
                   <label>Google Maps Embed</label>
                   <textarea
@@ -799,8 +629,6 @@ export const AdminSiteSettings = () => {
                 Manage every section of the site footer — brand, links, hours, contact, and legal links.
               </p>
 
-              <FooterPreview formData={formData} />
-
               <div className="settings-subsection">
                 <h4>1. Brand &amp; About</h4>
                 <div className="admin-form-group">
@@ -817,7 +645,7 @@ export const AdminSiteSettings = () => {
                       <input type="file" accept={CMS_IMAGE_ACCEPT} id="footer-logo-file" onChange={handleLogoUpload} style={{ display: 'none' }} />
                       <label htmlFor="footer-logo-file" style={{ cursor: 'pointer', margin: 0 }}>
                         <FaUpload className="upload-icon" style={{ fontSize: '1.5rem', marginBottom: '4px' }} />
-                        <p style={{ fontSize: '0.8rem', color: '#302521' }}>Upload footer logo (Max 2MB)</p>
+                        <p style={{ fontSize: '0.8rem', color: '#302521' }}>Upload footer logo (Max 3MB)</p>
                       </label>
                     </div>
                   </div>
@@ -856,32 +684,7 @@ export const AdminSiteSettings = () => {
               </div>
 
               <div className="settings-subsection">
-                <div className="footer-section-header">
-                  <h4>3. Quick Links</h4>
-                  <button type="button" className="action-btn-secondary" onClick={() => addFooterLink('quickLinks')}>
-                    <FaPlus /> Add Link
-                  </button>
-                </div>
-                <div className="admin-form-group">
-                  <label>Section Title</label>
-                  <input
-                    type="text"
-                    value={formData.footerPage.quickLinksTitle}
-                    onChange={(e) => updateFooterPage('quickLinksTitle', e.target.value)}
-                  />
-                </div>
-                {formData.footerPage.quickLinks.map((link, index) => (
-                  <FooterLinkRow
-                    key={link.id}
-                    link={link}
-                    onChange={(field, value) => updateFooterLinks('quickLinks', index, field, value)}
-                    onRemove={() => removeFooterLink('quickLinks', index)}
-                  />
-                ))}
-              </div>
-
-              <div className="settings-subsection">
-                <h4>4. Categories</h4>
+                <h4>3. Categories</h4>
                 <div className="admin-form-group">
                   <label>Section Title</label>
                   <input
@@ -898,82 +701,8 @@ export const AdminSiteSettings = () => {
               </div>
 
               <div className="settings-subsection">
-                <h4>5. Business Hours</h4>
-                <div className="admin-form-group">
-                  <label>Section Title</label>
-                  <input
-                    type="text"
-                    value={formData.footerPage.businessHoursTitle}
-                    onChange={(e) => updateFooterPage('businessHoursTitle', e.target.value)}
-                  />
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Sai Batik Label</label>
-                    <input
-                      type="text"
-                      value={formData.footerPage.supermarketLabel}
-                      onChange={(e) => updateFooterPage('supermarketLabel', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label>Sai Batik Hours</label>
-                    <textarea
-                      name="supermarketTimings"
-                      value={formData.supermarketTimings}
-                      onChange={handleChange}
-                      rows={3}
-                      placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                    />
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Sunday / Special Hours Note</label>
-                  <input
-                    type="text"
-                    value={formData.footerPage.sundayHours}
-                    onChange={(e) => updateFooterPage('sundayHours', e.target.value)}
-                    placeholder="Sunday: 12:00 PM - 7:00 PM"
-                  />
-                </div>
-              </div>
-
-              <div className="settings-subsection">
-                <h4>6. Contact</h4>
-                <div className="admin-form-group">
-                  <label>Section Title</label>
-                  <input
-                    type="text"
-                    value={formData.footerPage.contactTitle}
-                    onChange={(e) => updateFooterPage('contactTitle', e.target.value)}
-                  />
-                </div>
-                <div className="admin-form-group">
-                  <label>Address</label>
-                  <textarea
-                    name="address"
-                    value={formData.address}
-                    onChange={handleChange}
-                    rows="2"
-                    placeholder="Amsterdam, Netherlands"
-                    required
-                  />
-                </div>
-                <div className="admin-form-group row-split">
-                  <div>
-                    <label>Phone Number</label>
-                    <input type="tel" name="contactPhone" value={formData.contactPhone} onChange={handleChange} placeholder="+31659046526" required />
-                  </div>
-                  <div>
-                    <label>Email Address</label>
-                    <input type="email" name="contactEmail" value={formData.contactEmail} onChange={handleChange} placeholder="info@winswereldwinkel.nl" required />
-                  </div>
-                </div>
-              </div>
-
-              <div className="settings-subsection">
                 <div className="footer-section-header">
-                  <h4>7. Bottom Bar &amp; Legal Links</h4>
+                  <h4>4. Bottom Bar &amp; Legal Links</h4>
                   <button type="button" className="action-btn-secondary" onClick={() => addFooterLink('legalLinks')}>
                     <FaPlus /> Add Legal Link
                   </button>

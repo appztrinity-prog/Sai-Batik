@@ -120,14 +120,6 @@ const AdminLegalPages = () => {
           <h2>Legal Pages</h2>
           <p>Manage the Terms &amp; Conditions and Privacy Policy content shown to customers.</p>
         </div>
-        <button
-          type="submit"
-          form="legal-pages-form"
-          className="action-btn-primary"
-          disabled={isSubmitting}
-        >
-          <FaSave /> {isSubmitting ? 'Saving...' : 'Save Changes'}
-        </button>
       </div>
 
       <div className="legal-tabs" role="tablist">
@@ -245,6 +237,16 @@ const AdminLegalPages = () => {
               </div>
             ))
           )}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+          <button
+            type="submit"
+            className="action-btn-primary"
+            disabled={isSubmitting}
+          >
+            <FaSave /> {isSubmitting ? 'Saving...' : 'Save Changes'}
+          </button>
         </div>
       </form>
     </div>

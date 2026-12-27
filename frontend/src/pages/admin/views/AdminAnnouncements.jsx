@@ -113,8 +113,8 @@ export const AdminAnnouncements = () => {
     if (!file) return;
     if (rejectInvalidCmsImageFile(file, (msg) => addToast(msg, 'error'), e.target)) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      addToast('Banner image must be 5MB or smaller', 'error');
+    if (file.size > 3 * 1024 * 1024) {
+      addToast('Banner image must be 3MB or smaller', 'error');
       return;
     }
 
@@ -454,7 +454,7 @@ export const AdminAnnouncements = () => {
                     />
                     <label htmlFor="ann-file" style={{ cursor: 'pointer', margin: 0 }}>
                       <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--admin-sidebar-active)' }}>
-                        {isUploading ? 'Uploading...' : 'Browse Files — jpg, jpeg, png, webp (max 5MB)'}
+                        {isUploading ? 'Uploading...' : 'Browse Files — jpg, jpeg, png, webp (max 3MB)'}
                       </p>
                     </label>
                   </div>

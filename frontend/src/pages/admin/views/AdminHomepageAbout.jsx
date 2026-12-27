@@ -202,21 +202,13 @@ const AdminHomepageAbout = () => {
           <h2>Homepage About Section</h2>
           <p>Manage the About block shown on the public homepage.</p>
         </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          {isAdmin && formData.id ? (
+        {isAdmin && formData.id ? (
+          <div style={{ display: 'flex', gap: '10px' }}>
             <button type="button" className="action-btn-secondary" onClick={handleDelete}>
               Delete
             </button>
-          ) : null}
-          <button
-            type="submit"
-            form="homepage-about-form"
-            className="action-btn-primary"
-            disabled={isSubmitting || isUploading}
-          >
-            <FaSave /> {isSubmitting ? 'Saving...' : 'Save Changes'}
-          </button>
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <form id="homepage-about-form" onSubmit={handleSubmit} className="dashboard-panel" style={{ padding: '24px' }}>
@@ -298,33 +290,7 @@ const AdminHomepageAbout = () => {
         </div>
 
         <div className="settings-subsection">
-          <h4>Button &amp; Media</h4>
-
-          <div className="admin-form-group row-split">
-            <div>
-              <label>Button Text</label>
-              <input
-                type="text"
-                value={formData.buttonText}
-                onChange={(e) => updateField('buttonText', e.target.value)}
-                placeholder="Learn More"
-                disabled={fieldsDisabled}
-                maxLength={50}
-                required={!fieldsDisabled}
-              />
-            </div>
-            <div>
-              <label>Button Link</label>
-              <input
-                type="text"
-                value={formData.buttonLink}
-                onChange={(e) => updateField('buttonLink', e.target.value)}
-                placeholder="/about-us"
-                disabled={fieldsDisabled}
-                required={!fieldsDisabled}
-              />
-            </div>
-          </div>
+          <h4>Media</h4>
 
           <ImageUploadField
             label="About Image"
@@ -345,28 +311,15 @@ const AdminHomepageAbout = () => {
           </div>
         </div>
 
-        {preview && (
-          <div className="settings-subsection" style={{ marginTop: '8px', marginBottom: 0 }}>
-            <h4>Live Preview</h4>
-            <div style={{ background: '#F8F5EF', borderRadius: '12px', padding: '20px', border: '1px solid #F8F5EF' }}>
-              {preview.aboutImage ? (
-                <img
-                  src={getImageUrl(preview.aboutImage)}
-                  alt={preview.sectionHeading}
-                  style={{ width: '100%', maxHeight: '160px', objectFit: 'cover', borderRadius: '8px', marginBottom: '12px' }}
-                />
-              ) : null}
-              <p style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '8px' }}>{preview.sectionHeading}</p>
-              <p style={{ color: '#302521', marginBottom: '12px' }}>{preview.shortDescription}</p>
-              <p style={{ margin: 0, color: '#302521', fontSize: '0.9rem' }}>
-                Button: {preview.buttonText} → {preview.buttonLink}
-              </p>
-              <p style={{ margin: '8px 0 0', color: '#302521', fontSize: '0.85rem' }}>
-                Status: {formData.status}
-              </p>
-            </div>
-          </div>
-        )}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
+          <button
+            type="submit"
+            className="action-btn-primary"
+            disabled={isSubmitting || isUploading}
+          >
+            <FaSave /> {isSubmitting ? 'Saving...' : 'Save Changes'}
+          </button>
+        </div>
       </form>
     </div>
   );
