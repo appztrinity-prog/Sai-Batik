@@ -625,8 +625,67 @@ CREATE TABLE IF NOT EXISTS notifications (
 CREATE INDEX IF NOT EXISTS idx_notif_mod_status ON notifications(module, status, createdAt);
 `;
 
+const ensureColumn = (db, table, column, definition) => {
+  const cols = db.prepare(`PRAGMA table_info('${table}')`).all().map((c) => c.name);
+  if (cols.length > 0 && !cols.includes(column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    console.log(`[SQLite] Migration added column ${table}.${column}`);
+  }
+};
+
+const ensureNullableProductPrice = (db) => {
+  const cols = db.prepare("PRAGMA table_info('products')").all();
+  const priceCol = cols.find((c) => c.name === 'price');
+  if (!priceCol || priceCol.notnull !== 1) return;
+
+  const existing = db.prepare('SELECT * FROM products').all();
+  const colNames = cols.map((c) => c.name);
+  const tableMeta = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='products'")
+    .get();
+  if (!tableMeta?.sql) return;
+
+  const newDefs = tableMeta.sql
+    .replace('CREATE TABLE products', 'CREATE TABLE products_new')
+    .replace('CREATE TABLE IF NOT EXISTS products', 'CREATE TABLE products_new')
+    .replace('price REAL NOT NULL CHECK (price >= 0)', 'price REAL CHECK (price IS NULL OR price >= 0)');
+
+  const indexes = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type='index' AND tbl_name='products' AND sql IS NOT NULL")
+    .all();
+
+  db.transaction(() => {
+    db.exec(newDefs);
+    if (existing.length > 0) {
+      const placeholders = colNames.map(() => '?').join(', ');
+      const insert = db.prepare(`INSERT INTO products_new (${colNames.join(', ')}) VALUES (${placeholders})`);
+      for (const row of existing) {
+        insert.run(...colNames.map((k) => row[k]));
+      }
+    }
+    db.exec('DROP TABLE products');
+    db.exec('ALTER TABLE products_new RENAME TO products');
+    for (const idx of indexes) {
+      db.exec(idx.sql);
+    }
+  })();
+  console.log(`[SQLite] Migration updated products.price to nullable (preserved ${existing.length} rows)`);
+};
+
+const runSchemaMigrations = (db) => {
+  ensureColumn(db, 'about_owner', 'email', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'about_introduction', 'pillar_1', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'about_introduction', 'pillar_2', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'about_introduction', 'pillar_3', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'about_introduction', 'pillar_4', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'products', 'size', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'products', 'colors', "TEXT NOT NULL DEFAULT '[]'");
+  ensureNullableProductPrice(db);
+};
+
 export const initializeSchema = (db) => {
   db.exec(SCHEMA_SQL);
+  runSchemaMigrations(db);
 };
 
 export default initializeSchema;
