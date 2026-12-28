@@ -6,6 +6,7 @@ import { useEnquiry } from '../context/EnquiryContext';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl } from '../services/api';
 import { buildStoreLogoAlt } from '../utils/seoImageAlt';
+import { NAV_LINKS } from '../constants/navLinks';
 import './Header.css';
 
 const Header = () => {
@@ -82,12 +83,21 @@ const Header = () => {
           {/* Navigation */}
           <nav className={`navigation ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
             <ul className="nav-list">
-              <li><Link to="/" onClick={closeMobileMenu} className={`nav-link ${path === '/' ? 'active' : ''}`}>Home</Link></li>
-              <li><Link to="/products" onClick={closeMobileMenu} className={`nav-link ${path === '/products' ? 'active' : ''}`}>Products</Link></li>
-              <li><Link to="/offers" onClick={closeMobileMenu} className={`nav-link ${path === '/offers' ? 'active' : ''}`}>Offers</Link></li>
-              <li><Link to="/about-us" onClick={closeMobileMenu} className={`nav-link ${path === '/about-us' || path === '/about' ? 'active' : ''}`}>About Us</Link></li>
-              <li><Link to="/faq" onClick={closeMobileMenu} className={`nav-link ${path === '/faq' ? 'active' : ''}`}>FAQ</Link></li>
-              <li><Link to="/contact-us" onClick={closeMobileMenu} className={`nav-link ${path === '/contact-us' || path === '/contact' ? 'active' : ''}`}>Contact Us</Link></li>
+              {NAV_LINKS.map((item) => {
+                const isActive =
+                  path === item.path || (item.altPaths || []).includes(path);
+                return (
+                  <li key={item.id}>
+                    <Link
+                      to={item.path}
+                      onClick={closeMobileMenu}
+                      className={`nav-link ${isActive ? 'active' : ''}`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
               <li className="mobile-only-link">
                 <button type="button" onClick={handleEnquiryClick} className="nav-link nav-link-btn">
                   Enquiry Now

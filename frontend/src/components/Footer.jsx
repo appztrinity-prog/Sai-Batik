@@ -7,6 +7,7 @@ import categoryService from '../services/categoryService';
 import { getImageUrl } from '../services/api';
 import { buildStoreLogoAlt } from '../utils/seoImageAlt';
 import { mergeFooterPage } from '../constants/footerPageDefaults';
+import { NAV_LINKS } from '../constants/navLinks';
 import { mapProductCategoriesToFooterLinks } from '../utils/footerCategories';
 import './Footer.css';
 
@@ -63,7 +64,7 @@ const Footer = () => {
   const emailHref = `mailto:${email}`;
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
-  const quickLinks = footer.quickLinks.filter((link) => link.enabled && link.label);
+  const quickLinks = NAV_LINKS;
   const footerCategoryLinks = mapProductCategoriesToFooterLinks(catalogCategories);
   const legalLinks = footer.legalLinks.filter((link) => link.enabled && link.label);
   const copyrightName = footer.copyrightText || cmsData.storeName || 'Sai Batik';
