@@ -130,9 +130,9 @@ const Footer = () => {
           </div>
 
           <div className="footer-main-col">
+            <h4 className="footer-main-title">{footer.businessHoursTitle || 'BUSINESS HOURS'}</h4>
             <div className="footer-contact-list">
-              <p><FiClock /> {footer.supermarketLabel}</p>
-              <p className="footer-hours-sub">{cmsData.supermarketTimings || ''}</p>
+              <p className="footer-hours-sub"><FiClock /> {cmsData.supermarketTimings || ''}</p>
               {footer.sundayHours && (
                 <p className="footer-hours-sub">{footer.sundayHours}</p>
               )}
