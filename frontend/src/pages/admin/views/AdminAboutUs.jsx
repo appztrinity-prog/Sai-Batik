@@ -485,7 +485,7 @@ export const AdminAboutUs = () => {
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '24px' }}>
-          <button type="button" className="about-admin-btn outline" onClick={loadData} disabled={saving}>
+          <button type="button" className="about-admin-btn outline" onClick={load} disabled={saving}>
             Cancel
           </button>
           <button type="button" className="about-admin-btn primary" onClick={handleSave} disabled={saving}>
