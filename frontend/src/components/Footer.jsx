@@ -57,12 +57,14 @@ const Footer = () => {
 
   const footer = cmsData.footerPage || mergeFooterPage();
 
-  const address = cmsData.address || 'Hilversum, Netherlands';
-  const phone = cmsData.contactPhone || '+31659046526';
-  const email = cmsData.contactEmail || 'info@winswereldwinkel.nl';
-  const phoneHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
-  const emailHref = `mailto:${email}`;
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const address = (cmsData.address || '').trim();
+  const phone = (cmsData.contactPhone || '').trim();
+  const email = (cmsData.contactEmail || '').trim();
+  const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
+  const emailHref = email ? `mailto:${email}` : '';
+  const mapsHref = address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    : '';
 
   const quickLinks = NAV_LINKS;
   const footerCategoryLinks = mapProductCategoriesToFooterLinks(catalogCategories);
@@ -128,7 +130,6 @@ const Footer = () => {
           </div>
 
           <div className="footer-main-col">
-            <h4 className="footer-main-title">{footer.businessHoursTitle}</h4>
             <div className="footer-contact-list">
               <p><FiClock /> {footer.supermarketLabel}</p>
               <p className="footer-hours-sub">{cmsData.supermarketTimings || ''}</p>
@@ -141,15 +142,21 @@ const Footer = () => {
           <div className="footer-main-col footer-contact-col">
             <h4 className="footer-main-title">{footer.contactTitle}</h4>
             <div className="footer-contact-list">
-              <a href={mapsHref} target="_blank" rel="noreferrer" className="footer-contact-link">
-                <FiMapPin /> {address}
-              </a>
-              <a href={phoneHref} className="footer-contact-link">
-                <FiPhone /> {phone}
-              </a>
-              <a href={emailHref} className="footer-contact-link">
-                <FiMail /> {email}
-              </a>
+              {address && (
+                <a href={mapsHref} target="_blank" rel="noreferrer" className="footer-contact-link">
+                  <FiMapPin /> {address}
+                </a>
+              )}
+              {phone && (
+                <a href={phoneHref} className="footer-contact-link">
+                  <FiPhone /> {phone}
+                </a>
+              )}
+              {email && (
+                <a href={emailHref} className="footer-contact-link">
+                  <FiMail /> {email}
+                </a>
+              )}
             </div>
           </div>
         </div>

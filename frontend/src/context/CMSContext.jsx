@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import cmsService, { mapHomeResponse } from '../services/cmsService';
 import footerService, { mapFooterApiToFrontend } from '../services/footerService';
 import siteSettingsService from '../services/siteSettingsService';
+import contactSettingsService from '../services/contactSettingsService';
 
 const CMSContext = createContext(null);
 
@@ -17,7 +18,7 @@ export const CMSProvider = ({ children }) => {
 
     // Each request degrades independently so a single failure never blanks the
     // shared layout (Navbar/Footer). Defaults come from the service mappers.
-    const [home, footer, siteSettings] = await Promise.all([
+    const [home, footer, siteSettings, contactSettings] = await Promise.all([
       cmsService.getHomeSettings().catch((err) => {
         console.error('Failed to load home CMS settings:', err);
         return null;
@@ -27,6 +28,7 @@ export const CMSProvider = ({ children }) => {
         return null;
       }),
       siteSettingsService.getSiteSettings().catch(() => null),
+      contactSettingsService.getContactSettings().catch(() => null),
     ]);
 
     const safeHome = home || mapHomeResponse({});
@@ -35,13 +37,15 @@ export const CMSProvider = ({ children }) => {
     setCmsData({
       ...safeHome,
       ...safeFooter,
-      storeName: siteSettings?.storeName || safeHome.storeName || 'Sai Batik',
+      storeName: siteSettings?.storeName || contactSettings?.storeName || safeHome.storeName || 'Sai Batik',
       logo: siteSettings?.storeLogo || safeHome.logo || safeFooter.logo || '/logo.png',
-      address: siteSettings?.physicalAddress || safeFooter.address,
+      address: contactSettings?.address || siteSettings?.physicalAddress || safeFooter.address || '',
+      contactPhone: contactSettings?.contactPhone || safeFooter.contactPhone || '',
+      contactEmail: contactSettings?.contactEmail || safeFooter.contactEmail || '',
       supermarketTimings:
         siteSettings != null
           ? siteSettings.supermarketOpeningHours ?? ''
-          : safeHome.supermarketTimings ?? '',
+          : contactSettings?.supermarketTimings ?? safeHome.supermarketTimings ?? '',
       foodCornerTimings:
         siteSettings != null
           ? siteSettings.foodCornerOpeningHours ?? ''
