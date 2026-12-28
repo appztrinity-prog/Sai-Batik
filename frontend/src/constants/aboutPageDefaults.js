@@ -110,6 +110,7 @@ export const defaultAboutPage = {
       'Our goal is to honour Sri Lankan batik fashion and traditional artistry by bringing handcrafted, meaningful designs to every customer.',
     badge: 'Founder & Owner',
     phone: '+31659046526',
+    email: '',
     location: 'Leeuwenstraat 36, 1211 EV, Hilversum',
     photo: '/images/owner-raguparan.png',
     sinceYear: '2022',
@@ -127,6 +128,7 @@ export const mergeAboutPage = (data) => ({
     Array.isArray(data?.heroParagraphs) && data.heroParagraphs.length
       ? data.heroParagraphs
       : defaultAboutPage.heroParagraphs,
+  heroPillars: Array.isArray(data?.heroPillars) ? data.heroPillars : ['', '', '', ''],
   heroHighlights: data?.heroHighlights || defaultAboutPage.heroHighlights,
   heroImage: data?.heroImage || defaultAboutPage.heroImage,
   button1Text: data?.button1Text || defaultAboutPage.button1Text,
