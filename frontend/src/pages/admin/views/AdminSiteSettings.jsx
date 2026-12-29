@@ -13,6 +13,25 @@ import { mapProductCategoriesToFooterLinks } from '../../../utils/footerCategori
 import { FaUpload, FaPlus, FaTrash, FaFacebook, FaInstagram, FaWhatsapp, FaTiktok, FaYoutube } from 'react-icons/fa';
 import { FiMapPin, FiPhone, FiMail, FiClock } from 'react-icons/fi';
 import { CMS_IMAGE_ACCEPT, rejectInvalidCmsImageFile } from '../../../utils/imageUploadValidation';
+import { parseBusinessHours } from '../../../utils/formatBusinessHours';
+
+const splitWeekdayWeekendHours = (raw) => {
+  const parsed = parseBusinessHours(raw);
+  if (!parsed.length) return { weekday: '', weekend: '' };
+  const weekdayEntry = parsed.find((p) => /weekday|mon/i.test(p.days)) || parsed[0];
+  const weekendEntry = parsed.find((p) => /weekend|sun|sat/i.test(p.days) && p !== weekdayEntry) || parsed[1];
+  return {
+    weekday: weekdayEntry?.hours || '',
+    weekend: weekendEntry?.hours || '',
+  };
+};
+
+const combineWeekdayWeekendHours = (weekday, weekend) => {
+  const parts = [];
+  if (String(weekday || '').trim()) parts.push(`Weekday (${String(weekday).trim()})`);
+  if (String(weekend || '').trim()) parts.push(`Weekend (${String(weekend).trim()})`);
+  return parts.join('\n');
+};
 
 const buildFormState = (cmsData) => ({
   storeName: cmsData?.storeName || '',
@@ -522,15 +541,39 @@ export const AdminSiteSettings = () => {
                 />
               </div>
               <div className="admin-form-group">
-                <label>Store Opening Hours</label>
-                <textarea
-                  name="supermarketTimings"
-                  value={formData.supermarketTimings}
-                  onChange={handleChange}
-                  rows={3}
-                  placeholder={'MONDAY-SATURDAY (09:00 AM - 09:00 PM)\nSUNDAY (12:00 PM - 07:00 PM)'}
-                  required
-                />
+                <label>Business Hours</label>
+                <div className="row-split" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                  <div>
+                    <label style={{ fontSize: '0.85rem', marginBottom: '4px', display: 'block' }}>Weekday</label>
+                    <input
+                      type="text"
+                      value={splitWeekdayWeekendHours(formData.supermarketTimings).weekday}
+                      onChange={(e) => {
+                        const { weekend } = splitWeekdayWeekendHours(formData.supermarketTimings);
+                        setFormData((prev) => ({
+                          ...prev,
+                          supermarketTimings: combineWeekdayWeekendHours(e.target.value, weekend),
+                        }));
+                      }}
+                      placeholder="e.g. 9:00 AM - 9:00 PM"
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: '0.85rem', marginBottom: '4px', display: 'block' }}>Weekend</label>
+                    <input
+                      type="text"
+                      value={splitWeekdayWeekendHours(formData.supermarketTimings).weekend}
+                      onChange={(e) => {
+                        const { weekday } = splitWeekdayWeekendHours(formData.supermarketTimings);
+                        setFormData((prev) => ({
+                          ...prev,
+                          supermarketTimings: combineWeekdayWeekendHours(weekday, e.target.value),
+                        }));
+                      }}
+                      placeholder="e.g. 12:00 PM - 7:00 PM"
+                    />
+                  </div>
+                </div>
                 <p className="admin-field-hint">
                   Shared across the Home page hero, Contact Us page, and Footer.
                 </p>

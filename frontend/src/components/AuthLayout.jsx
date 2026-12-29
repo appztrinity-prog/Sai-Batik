@@ -1,16 +1,42 @@
+import { useState, useEffect } from 'react';
 import { FaShieldAlt } from 'react-icons/fa';
 import { useCMS } from '../context/CMSContext';
+import bannerService from '../services/bannerService';
+import { mergePageBanner } from '../constants/pageBannerDefaults';
 import { getImageUrl } from '../services/api';
 
 const AuthLayout = ({ formTitle, formSubtitle, children }) => {
   const { cmsData } = useCMS();
   const storeName = cmsData?.storeName || 'Sai Batik';
   const storeLogo = cmsData?.logo ? getImageUrl(cmsData.logo) : '/logo.png';
+  const [homeBannerBg, setHomeBannerBg] = useState(() => {
+    const fallback = mergePageBanner('home', null);
+    return getImageUrl(fallback.backgroundImage || fallback.image);
+  });
+
+  useEffect(() => {
+    let active = true;
+    bannerService
+      .getStorefrontBanner()
+      .then((data) => {
+        if (!active) return;
+        const merged = mergePageBanner('home', data);
+        const url = getImageUrl(merged.backgroundImage || merged.image);
+        if (url) setHomeBannerBg(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="modern-auth-page login-page-enter">
       <div className="auth-split-layout">
-        <div className="auth-brand-side">
+        <div
+          className="auth-brand-side"
+          style={homeBannerBg ? { backgroundImage: `url('${homeBannerBg}')` } : undefined}
+        >
           <div className="brand-overlay" />
           <div className="brand-content">
             <div className="brand-logo-wrap animate-fade-in-up">

@@ -39,7 +39,7 @@
 .auth-brand-side {
   flex: 1.15;
   position: relative;
-  background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=1200');
+  background-color: var(--primary-color, #0e4765);
   background-size: cover;
   background-position: center;
   display: flex;
@@ -66,8 +66,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 36px;
-  padding: 14px 18px;
+  margin-bottom: 32px;
+  padding: 14px 22px;
   background: #ffffff;
   border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
@@ -75,7 +75,7 @@
 
 .brand-logo-wrap img {
   display: block;
-  max-height: 72px;
+  max-height: 112px;
   width: auto;
   object-fit: contain;
 }

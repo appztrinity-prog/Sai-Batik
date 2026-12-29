@@ -281,6 +281,13 @@ export const normalizeProductPayload = async (body, { isUpdate = false } = {}) =
   };
 
   const colors = await normalizeColors(body.colors);
+  if (colors.length > MAX_PRODUCT_COLORS_LIMIT) {
+    const error = new Error(
+      `Maximum ${MAX_PRODUCT_COLORS_LIMIT} colors and images are allowed per product`
+    );
+    error.statusCode = 400;
+    throw error;
+  }
   const sizeVal = String(body.size ?? body.weightUnit ?? body.weightUnitSize ?? body.weight ?? '').trim();
   const descVal = String(body.shortDescription ?? body.description ?? '').trim();
 
@@ -422,6 +429,13 @@ export const buildPartialProductUpdate = async (body, existing) => {
         normalizedColors.push({ colorName, imageUrl: resolvedImg });
       }
     }
+    if (normalizedColors.length > MAX_PRODUCT_COLORS_LIMIT) {
+      const error = new Error(
+        `Maximum ${MAX_PRODUCT_COLORS_LIMIT} colors and images are allowed per product`
+      );
+      error.statusCode = 400;
+      throw error;
+    }
     update.colors = normalizedColors;
     if (!hasField(body, 'imageUrl', 'image') && normalizedColors.length > 0 && normalizedColors[0].imageUrl) {
       update.imageUrl = normalizedColors[0].imageUrl;
@@ -497,7 +511,8 @@ export const getProductById = async (id, options = {}) => {
   return formatProduct(product);
 };
 
-export const MAX_PRODUCTS_LIMIT = 100;
+export const MAX_PRODUCTS_LIMIT = 75;
+export const MAX_PRODUCT_COLORS_LIMIT = 5;
 
 export const createProduct = async (body, user) => {
   const role = user?.role || user?.accountType;

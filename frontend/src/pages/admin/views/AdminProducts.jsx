@@ -9,7 +9,8 @@ import { formatCategoryName } from '../../../utils/formatCategoryName';
 import { invalidateDashboardStats } from '../../../utils/dashboardStatsRefresh';
 import { CMS_IMAGE_ACCEPT, rejectInvalidCmsImageFile } from '../../../utils/imageUploadValidation';
 
-const MAX_PRODUCTS_LIMIT = 100;
+const MAX_PRODUCTS_LIMIT = 75;
+const MAX_COLOR_VARIANTS = 5;
 const MAX_PRODUCT_IMAGE_BYTES = 3 * 1024 * 1024;
 const emptyColorVariant = () => ({ colorName: '', imageUrl: '' });
 
@@ -377,6 +378,10 @@ export const AdminProducts = () => {
   };
 
   const addColorVariant = () => {
+    if ((formData.colors || []).length >= MAX_COLOR_VARIANTS) {
+      addToast(`Maximum ${MAX_COLOR_VARIANTS} colors and images are allowed per product`, 'error');
+      return;
+    }
     setFormData((prev) => ({
       ...prev,
       colors: [...(prev.colors || []), emptyColorVariant()],
@@ -453,6 +458,10 @@ export const AdminProducts = () => {
     const validColors = (formData.colors || []).filter(
       (c) => c.colorName?.trim() || c.imageUrl?.trim()
     );
+    if (validColors.length > MAX_COLOR_VARIANTS) {
+      addToast(`Maximum ${MAX_COLOR_VARIANTS} colors and images are allowed per product`, 'error');
+      return;
+    }
     if (validColors.length === 0 || validColors.some((c) => !c.colorName?.trim() || !c.imageUrl?.trim())) {
       addToast('Please provide a color name and upload a color image for each color variant', 'error');
       return;
@@ -853,12 +862,20 @@ export const AdminProducts = () => {
 
                 <div className="admin-form-group">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <label style={{ margin: 0 }}>Colors & Related Color Images * (Max 3MB per image)</label>
+                    <label style={{ margin: 0 }}>
+                      Colors & Related Color Images * ({(formData.colors || []).length}/{MAX_COLOR_VARIANTS} max, ≤3MB each)
+                    </label>
                     <button
                       type="button"
                       className="action-btn-secondary"
                       style={{ padding: '4px 10px', fontSize: '0.8rem' }}
                       onClick={addColorVariant}
+                      disabled={(formData.colors || []).length >= MAX_COLOR_VARIANTS}
+                      title={
+                        (formData.colors || []).length >= MAX_COLOR_VARIANTS
+                          ? `Maximum ${MAX_COLOR_VARIANTS} colors and images allowed`
+                          : 'Add Color'
+                      }
                     >
                       <FaPlus /> Add Color
                     </button>

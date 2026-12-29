@@ -4,6 +4,8 @@ import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaShieldAlt, FaSignInAlt } from 
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useCMS } from '../context/CMSContext';
+import bannerService from '../services/bannerService';
+import { mergePageBanner } from '../constants/pageBannerDefaults';
 import { getImageUrl } from '../services/api';
 import { normalizeRole } from '../constants/managerPermissions';
 import './Auth.css';
@@ -18,6 +20,26 @@ export const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [homeBannerBg, setHomeBannerBg] = useState(() => {
+    const fallback = mergePageBanner('home', null);
+    return getImageUrl(fallback.backgroundImage || fallback.image);
+  });
+
+  useEffect(() => {
+    let active = true;
+    bannerService
+      .getStorefrontBanner()
+      .then((data) => {
+        if (!active) return;
+        const merged = mergePageBanner('home', data);
+        const url = getImageUrl(merged.backgroundImage || merged.image);
+        if (url) setHomeBannerBg(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const { login: signIn, logout } = useAuth();
   const { addToast } = useToast();
@@ -90,7 +112,10 @@ export const LoginPage = () => {
   return (
     <div className="modern-auth-page login-page-enter">
       <div className="auth-split-layout">
-        <div className="auth-brand-side">
+        <div
+          className="auth-brand-side"
+          style={homeBannerBg ? { backgroundImage: `url('${homeBannerBg}')` } : undefined}
+        >
           <div className="brand-overlay" />
           <div className="brand-content">
             <div className="brand-logo-wrap animate-fade-in-up">

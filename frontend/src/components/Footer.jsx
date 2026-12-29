@@ -9,6 +9,7 @@ import { buildStoreLogoAlt } from '../utils/seoImageAlt';
 import { mergeFooterPage } from '../constants/footerPageDefaults';
 import { NAV_LINKS } from '../constants/navLinks';
 import { mapProductCategoriesToFooterLinks } from '../utils/footerCategories';
+import { parseBusinessHours } from '../utils/formatBusinessHours';
 import './Footer.css';
 
 const Footer = () => {
@@ -132,7 +133,16 @@ const Footer = () => {
           <div className="footer-main-col">
             <h4 className="footer-main-title">{footer.businessHoursTitle || 'BUSINESS HOURS'}</h4>
             <div className="footer-contact-list">
-              <p className="footer-hours-sub"><FiClock /> {cmsData.supermarketTimings || ''}</p>
+              {parseBusinessHours(cmsData.supermarketTimings || '').map((entry, idx) => (
+                <div key={`${entry.days}-${idx}`} className="footer-hours-group">
+                  {entry.days && (
+                    <p className="footer-hours-title">
+                      <FiClock /> {entry.days}
+                    </p>
+                  )}
+                  <p className="footer-hours-sub">{entry.hours}</p>
+                </div>
+              ))}
               {footer.sundayHours && (
                 <p className="footer-hours-sub">{footer.sundayHours}</p>
               )}
@@ -173,6 +183,7 @@ const Footer = () => {
           )}
           <p className="footer-copyright">
             <span>&copy; {new Date().getFullYear()} {copyrightName}. All Rights Reserved.</span>
+            <span className="footer-copyright-sep" aria-hidden="true">|</span>
             <span className="footer-developed-by">
               <span className="footer-developed-label">Developed By</span>
               {' '}

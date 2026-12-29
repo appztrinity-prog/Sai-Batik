@@ -1,5 +1,9 @@
 import { body, param, query } from 'express-validator';
-import { normalizeProductType, validateCookingTimes } from '../services/productService.js';
+import {
+  MAX_PRODUCT_COLORS_LIMIT,
+  normalizeProductType,
+  validateCookingTimes,
+} from '../services/productService.js';
 
 const productTypeRule = body(['productType', 'type', 'productCatalogType'])
   .optional({ values: 'falsy' })
@@ -98,7 +102,10 @@ export const createProductRules = [
   body('stockStatus').optional().isIn(['in_stock', 'out_of_stock']),
   body('status').optional().isIn(['active', 'inactive']),
   body(['weightUnit', 'weightUnitSize', 'weight', 'size']).optional(),
-  body('colors').optional().isArray().withMessage('Colors must be an array'),
+  body('colors')
+    .optional()
+    .isArray({ max: MAX_PRODUCT_COLORS_LIMIT })
+    .withMessage(`Colors must be an array with at most ${MAX_PRODUCT_COLORS_LIMIT} items`),
   body(['shortDescription', 'description']).optional(),
   body('menuDisplayTiming').optional(),
 ];
@@ -141,7 +148,10 @@ export const updateProductRules = [
   body('stockStatus').optional().isIn(['in_stock', 'out_of_stock']),
   body('status').optional().isIn(['active', 'inactive', 'deleted']),
   body(['weightUnit', 'weightUnitSize', 'weight', 'size']).optional(),
-  body('colors').optional().isArray().withMessage('Colors must be an array'),
+  body('colors')
+    .optional()
+    .isArray({ max: MAX_PRODUCT_COLORS_LIMIT })
+    .withMessage(`Colors must be an array with at most ${MAX_PRODUCT_COLORS_LIMIT} items`),
   body(['shortDescription', 'description']).optional(),
   body('menuDisplayTiming').optional(),
 ];

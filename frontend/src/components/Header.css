@@ -4,18 +4,23 @@
   left: 0;
   width: 100%;
   z-index: 1000;
-  background-color: var(--white);
+  background-color: #473633;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.3s ease;
+  transition: background-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-
+.header.scrolled {
+  background-color: rgba(71, 54, 51, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+}
 
 .main-header {
   height: 90px;
   display: flex;
   align-items: center;
-  background: var(--white);
+  background: transparent;
 }
 
 .main-header-content {
@@ -47,7 +52,7 @@
 .logo-text-fallback {
   font-size: 1.4rem;
   font-weight: 800;
-  color: var(--dark-blue, var(--color-primary-dark));
+  color: var(--white);
   white-space: nowrap;
 }
 
@@ -63,7 +68,7 @@
 
 .nav-link {
   font-weight: 600;
-  color: var(--dark-blue);
+  color: var(--white);
   font-size: 1.05rem;
   position: relative;
   padding-bottom: 5px;
@@ -196,14 +201,15 @@
 }
 
 .auth-nav-login {
-  color: var(--dark-blue);
-  background-color: var(--white);
-  border: 2px solid var(--dark-blue);
+  color: var(--white);
+  background-color: transparent;
+  border: 2px solid var(--white);
 }
 
 .auth-nav-login:hover {
-  background-color: #eff6ff;
-  color: var(--dark-blue);
+  background-color: var(--secondary-color, #e69f2e);
+  border-color: var(--secondary-color, #e69f2e);
+  color: var(--white);
 }
 
 .auth-nav-dashboard {
@@ -216,12 +222,13 @@
 
 .auth-nav-apply {
   color: var(--white);
-  background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-dark) 100%);
-  border: 2px solid var(--primary-green-dark);
+  background: var(--secondary-color, #e69f2e);
+  border: 2px solid var(--secondary-color, #e69f2e);
 }
 
 .auth-nav-apply:hover {
-  background: linear-gradient(135deg, var(--primary-green-dark) 0%, #219a52 100%);
+  background: var(--primary-color, #0e4765);
+  border-color: var(--primary-color, #0e4765);
   color: var(--white);
 }
 
@@ -230,7 +237,7 @@
   background: transparent;
   border: none;
   font-size: 1.8rem;
-  color: var(--dark-blue);
+  color: var(--white);
   cursor: pointer;
   margin-left: 10px;
 }
@@ -242,7 +249,7 @@
     left: 0;
     width: 100%;
     height: calc(100vh - 90px);
-    background-color: var(--white);
+    background-color: #473633;
     display: flex;
     flex-direction: column;
     align-items: center;

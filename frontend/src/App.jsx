@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+import BackToTopButton from './components/BackToTopButton';
 import ScrollToTop from './components/ScrollToTop';
 import SeoHead from './components/SeoHead';
 import AdminRoute from './components/AdminRoute';
@@ -92,6 +93,7 @@ function App() {
                   </Suspense>
                 </main>
                 <Footer />
+                <BackToTopButton />
               </div>
             </Router>
           </EnquiryProvider>

@@ -1,6 +1,6 @@
 /* Section 2: Main Footer */
 .footer-main {
-  background-color: #0e4765;
+  background-color: #473633;
   color: #ffffff;
   padding: 40px 0 20px;
   width: 100%;
@@ -27,9 +27,7 @@
   max-width: 120px;
   height: auto;
   object-fit: contain;
-  background-color: #ffffff;
-  padding: 8px;
-  border-radius: 6px;
+  background-color: transparent;
   margin-bottom: 12px;
 }
 
@@ -44,6 +42,21 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.footer-hours-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.footer-hours-title {
+  margin: 0;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .footer-contact-list p {
@@ -87,14 +100,6 @@
   padding-left: 24px;
   font-size: 0.85rem !important;
   opacity: 0.9;
-}
-
-.tiktok {
-  background-color: #000000;
-}
-
-.youtube {
-  background-color: #FF0000;
 }
 
 .footer-main-title {
@@ -149,7 +154,7 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: var(--primary-green, var(--color-primary));
+  background: var(--secondary-color, #e69f2e);
   color: #ffffff;
   font-size: 1.1rem;
   transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
@@ -158,7 +163,7 @@
 
 .social-icon:hover {
   transform: translateY(-3px);
-  background: var(--primary-green-dark, var(--color-primary-dark));
+  background: var(--primary-color, #0e4765);
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(230, 159, 46, 0.35);
 }
@@ -211,9 +216,15 @@
   margin: 0;
   order: 1;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   line-height: 1.5;
+}
+
+.footer-copyright-sep {
+  opacity: 0.45;
 }
 
 .footer-developed-by {

@@ -333,7 +333,7 @@ export const updateAccountProfile = async (authUser, data, metadata = {}) => {
       if (name) admin.name = name;
       if (email) admin.email = email;
       await admin.save();
-      
+
       await logAuditEvent({
         userId: admin._id,
         accountType: 'admin',

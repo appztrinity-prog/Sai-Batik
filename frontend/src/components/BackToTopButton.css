@@ -1,0 +1,50 @@
+.back-to-top-btn {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 950;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background-color: var(--primary-color, #0e4765);
+  color: #ffffff;
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(14, 71, 101, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.92);
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.back-to-top-btn.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top-btn:hover {
+  background-color: var(--secondary-color, #e69f2e);
+  border-color: var(--secondary-color, #e69f2e);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 10px 24px rgba(230, 159, 46, 0.35);
+}
+
+.back-to-top-btn:focus-visible {
+  outline: 3px solid var(--secondary-color, #e69f2e);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .back-to-top-btn {
+    right: 18px;
+    bottom: 18px;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+}

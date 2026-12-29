@@ -1,6 +1,17 @@
+const normalizeDayTitle = (rawDays, index) => {
+  const lower = String(rawDays || '').trim().toLowerCase();
+  if (!lower) return index === 0 ? 'Weekday' : index === 1 ? 'Weekend' : '';
+  if (/weekend|sun|sat\b/.test(lower) && !/mon|tue|wed|thu|fri|weekday/.test(lower)) {
+    return 'Weekend';
+  }
+  if (/weekday|mon|tue|wed|thu|fri/.test(lower)) {
+    return 'Weekday';
+  }
+  return index === 0 ? 'Weekday' : index === 1 ? 'Weekend' : rawDays.trim();
+};
+
 /**
- * Parse admin-entered opening hours into display rows without rewriting
- * day names, times, or other text. Only splits structure (parentheses / newlines).
+ * Parse admin-entered opening hours into display rows with Weekday / Weekend titles.
  */
 export const parseBusinessHours = (raw) => {
   const text = String(raw || '')
@@ -14,8 +25,8 @@ export const parseBusinessHours = (raw) => {
   const parenthesizedMatches = [...text.matchAll(parenthesizedPattern)];
 
   if (parenthesizedMatches.length) {
-    return parenthesizedMatches.map((match) => ({
-      days: match[1].trim(),
+    return parenthesizedMatches.map((match, idx) => ({
+      days: normalizeDayTitle(match[1], idx),
       hours: match[2].trim(),
     }));
   }
@@ -34,7 +45,7 @@ export const parseBusinessHours = (raw) => {
 
       if (inlineMatch) {
         schedules.push({
-          days: inlineMatch[1].trim(),
+          days: normalizeDayTitle(inlineMatch[1], schedules.length),
           hours: inlineMatch[2].trim(),
         });
         continue;
@@ -45,16 +56,22 @@ export const parseBusinessHours = (raw) => {
       const nextLooksLikeHours = next && /\d/.test(next) && !/^[A-Za-z]+(?:\s*-\s*[A-Za-z]+)?$/.test(next);
 
       if (currentLooksLikeDays && nextLooksLikeHours) {
-        schedules.push({ days: current, hours: next });
+        schedules.push({
+          days: normalizeDayTitle(current, schedules.length),
+          hours: next,
+        });
         index += 1;
         continue;
       }
 
-      schedules.push({ days: '', hours: current });
+      schedules.push({
+        days: normalizeDayTitle('', schedules.length),
+        hours: current,
+      });
     }
 
     if (schedules.length) return schedules;
   }
 
-  return [{ days: '', hours: text }];
+  return [{ days: 'Weekday', hours: text }];
 };

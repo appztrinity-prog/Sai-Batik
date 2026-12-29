@@ -21,6 +21,7 @@ export const AdminDashboardLayout = () => {
   const storeName = cmsData?.storeName || 'Supermarket';
   const { addToast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const contentBodyRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,6 +49,7 @@ export const AdminDashboardLayout = () => {
   }, [location.pathname, location.search]);
 
   const handleLogout = async () => {
+    setShowLogoutConfirm(false);
     try {
       await logout();
       addToast('Logged out successfully', 'success');
@@ -104,7 +106,6 @@ export const AdminDashboardLayout = () => {
 
   const renderAdminSidebar = () => (
     <>
-      <div className="menu-section-title">CMS Management</div>
       <NavLink to={dashboardPath('/about-us')} className={() => sidebarClass('/about-us')} onClick={closeMobileMenu}>
         <FaGlobe className="sidebar-link-icon" />
         <span>About Us Management</span>
@@ -121,14 +122,10 @@ export const AdminDashboardLayout = () => {
         <FaFileContract className="sidebar-link-icon" />
         <span>Legal Pages</span>
       </NavLink>
-
-      <div className="menu-section-title">Content Management</div>
       <NavLink to={dashboardPath('/banners')} className={() => sidebarClass('/banners')} onClick={closeMobileMenu}>
         <FaImages className="sidebar-link-icon" />
         <span>Banner Management</span>
       </NavLink>
-
-      <div className="menu-section-title">Catalog</div>
       <NavLink to={dashboardPath('/categories')} className={() => sidebarClass('/categories')} onClick={closeMobileMenu}>
         <FaTags className="sidebar-link-icon" />
         <span>Categories</span>
@@ -137,8 +134,6 @@ export const AdminDashboardLayout = () => {
         <FaBoxOpen className="sidebar-link-icon" />
         <span>Products</span>
       </NavLink>
-
-      <div className="menu-section-title">Offers</div>
       <NavLink to={dashboardPath('/offers')} className={() => sidebarClass('/offers')} onClick={closeMobileMenu}>
         <FaTags className="sidebar-link-icon" />
         <span>Offers Management</span>
@@ -147,8 +142,6 @@ export const AdminDashboardLayout = () => {
         <FaBullhorn className="sidebar-link-icon" />
         <span>Offers Studio (UI)</span>
       </NavLink>
-
-      <div className="menu-section-title">Content</div>
       <NavLink to={dashboardPath('/faqs')} className={() => sidebarClass('/faqs')} onClick={closeMobileMenu}>
         <FaQuestionCircle className="sidebar-link-icon" />
         <span>FAQ</span>
@@ -161,14 +154,10 @@ export const AdminDashboardLayout = () => {
         <FaBullhorn className="sidebar-link-icon" />
         <span>Announcements</span>
       </NavLink>
-
-      <div className="menu-section-title">Messages</div>
       <NavLink to={dashboardPath('/messages')} className={() => sidebarClass('/messages')} onClick={closeMobileMenu}>
         <FaEnvelopeOpenText className="sidebar-link-icon" />
         <span>Contact Messages</span>
       </NavLink>
-
-      <div className="menu-section-title">User Management</div>
       <NavLink to={dashboardPath('/managers')} className={() => sidebarClass('/managers')} onClick={closeMobileMenu}>
         <FaUsers className="sidebar-link-icon" />
         <span>Managers</span>
@@ -178,13 +167,10 @@ export const AdminDashboardLayout = () => {
 
   const renderManagerSidebar = () => (
     <>
-      <div className="menu-section-title">Catalog</div>
       <NavLink to={dashboardPath('/products')} className={() => sidebarClass('/products')} onClick={closeMobileMenu}>
         <FaBoxOpen className="sidebar-link-icon" />
         <span>Products</span>
       </NavLink>
-
-      <div className="menu-section-title">Offers</div>
       <NavLink to={dashboardPath('/offers')} className={() => sidebarClass('/offers')} onClick={closeMobileMenu}>
         <FaTags className="sidebar-link-icon" />
         <span>Offers Management</span>
@@ -197,14 +183,10 @@ export const AdminDashboardLayout = () => {
         <FaBullhorn className="sidebar-link-icon" />
         <span>Announcements</span>
       </NavLink>
-
-      <div className="menu-section-title">Messages</div>
       <NavLink to={dashboardPath('/messages')} className={() => sidebarClass('/messages')} onClick={closeMobileMenu}>
         <FaEnvelopeOpenText className="sidebar-link-icon" />
         <span>Customer Enquiries</span>
       </NavLink>
-
-      <div className="menu-section-title">Content Management</div>
       <NavLink to={dashboardPath('/banners')} className={() => sidebarClass('/banners')} onClick={closeMobileMenu}>
         <FaImages className="sidebar-link-icon" />
         <span>Banner Management</span>
@@ -248,12 +230,15 @@ export const AdminDashboardLayout = () => {
 
           {isManager ? renderManagerSidebar() : renderAdminSidebar()}
 
-          <div className="menu-section-title">Account</div>
           <NavLink to={dashboardPath('/profile')} className={() => sidebarClass('/profile')} onClick={closeMobileMenu}>
             <FaUser className="sidebar-link-icon" />
             <span>My Profile</span>
           </NavLink>
-          <button type="button" className="sidebar-link" onClick={handleLogout} style={{ border: 'none', background: 'transparent', width: '100%', cursor: 'pointer', textAlign: 'left' }}>
+          <button
+            type="button"
+            className="sidebar-link sidebar-link-logout"
+            onClick={() => setShowLogoutConfirm(true)}
+          >
             <FaSignOutAlt className="sidebar-link-icon" />
             <span>Logout</span>
           </button>
@@ -301,6 +286,55 @@ export const AdminDashboardLayout = () => {
           )}
         </div>
       </main>
+
+      {showLogoutConfirm && (
+        <div
+          className="admin-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            className="admin-modal-container"
+            style={{ maxWidth: '400px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3 id="logout-confirm-title">Confirm Logout</h3>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setShowLogoutConfirm(false)}
+                aria-label="Close modal"
+              >
+                &times;
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ margin: 0, color: '#302521', lineHeight: 1.5 }}>
+                Are you sure you want to log out of the dashboard?
+              </p>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="action-btn-secondary"
+                onClick={() => setShowLogoutConfirm(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="sidebar-logout-confirm-btn"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

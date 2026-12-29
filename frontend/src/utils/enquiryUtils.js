@@ -11,7 +11,6 @@ export const getWhatsAppUrl = (number) => `https://wa.me/${resolveWhatsAppDigits
 export const GENERAL_ENQUIRY_TYPES = [
   'General Enquiry',
   'Product Enquiry',
-  'Food Corner Enquiry',
   'Bulk Order Enquiry',
   'Delivery Enquiry',
   'Other',

@@ -57,16 +57,16 @@ body.admin-drawer-open {
 }
 
 .sidebar-header {
-  padding: 24px;
+  padding: 16px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
 .sidebar-logo {
-  height: 40px;
+  height: 36px;
   width: auto;
   border-radius: 6px;
   object-fit: contain;
@@ -75,14 +75,17 @@ body.admin-drawer-open {
 .sidebar-brand-name {
   color: #ffffff;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   letter-spacing: 0.5px;
 }
 
 .sidebar-menu {
   flex: 1;
   min-height: 0;
-  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
   overflow-y: auto;
   overflow-anchor: none;
   -webkit-overflow-scrolling: touch;
@@ -90,28 +93,25 @@ body.admin-drawer-open {
 }
 
 .menu-section-title {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   color: var(--admin-sidebar-text-muted);
-  margin: 24px 0 8px 8px;
+  margin: 12px 0 4px 12px;
+  padding: 0;
   font-weight: 700;
-}
-
-.menu-section-title:first-child {
-  margin-top: 0;
 }
 
 .sidebar-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 12px;
   color: var(--admin-sidebar-text);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 500;
   border-radius: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 0;
   transition: all 0.2s ease;
   cursor: pointer;
   text-decoration: none;
@@ -134,6 +134,37 @@ body.admin-drawer-open {
   font-size: 1.2rem;
   color: currentColor;
   flex-shrink: 0;
+}
+
+.sidebar-link-logout {
+  width: 100%;
+  text-align: left;
+  margin-top: 8px;
+  background-color: rgba(220, 38, 38, 0.16);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.sidebar-link-logout:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.sidebar-logout-confirm-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar-logout-confirm-btn:hover {
+  background-color: #b91c1c;
 }
 
 /* Sidebar Footer */
