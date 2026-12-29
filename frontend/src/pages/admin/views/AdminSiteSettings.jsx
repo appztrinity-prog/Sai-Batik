@@ -19,6 +19,7 @@ const buildFormState = (cmsData) => ({
   logo: cmsData?.logo || '',
   contactEmail: cmsData?.contactEmail || '',
   contactPhone: cmsData?.contactPhone || '',
+  whatsappNumber: cmsData?.whatsappNumber || '',
   address: cmsData?.address || '',
   footerDescription: cmsData?.footerDescription || '',
   supermarketTimings: cmsData?.supermarketTimings || '',
@@ -235,6 +236,7 @@ export const AdminSiteSettings = () => {
             address: siteSettings.physicalAddress || next.address,
             supermarketTimings: siteSettings.supermarketOpeningHours ?? next.supermarketTimings,
             foodCornerTimings: siteSettings.foodCornerOpeningHours ?? next.foodCornerTimings,
+            whatsappNumber: siteSettings.whatsappNumber ?? next.whatsappNumber,
           };
         }
       } catch (err) {
@@ -413,6 +415,15 @@ export const AdminSiteSettings = () => {
           address: refreshed.physicalAddress || prev.address,
           supermarketTimings: refreshed.supermarketOpeningHours ?? prev.supermarketTimings,
           foodCornerTimings: refreshed.foodCornerOpeningHours ?? prev.foodCornerTimings,
+          whatsappNumber: refreshed.whatsappNumber ?? prev.whatsappNumber,
+          footerPage: {
+            ...prev.footerPage,
+            socialLinks: (prev.footerPage.socialLinks || []).map((link) => {
+              if (String(link.platform || '').toLowerCase() !== 'whatsapp') return link;
+              const digits = String(refreshed.whatsappNumber || '').replace(/\D/g, '');
+              return { ...link, url: digits ? `https://wa.me/${digits}` : '' };
+            }),
+          },
         }));
         addToast('Settings updated successfully', 'success');
       }
@@ -522,6 +533,19 @@ export const AdminSiteSettings = () => {
                 />
                 <p className="admin-field-hint">
                   Shared across the Home page hero, Contact Us page, and Footer.
+                </p>
+              </div>
+              <div className="admin-form-group">
+                <label>WhatsApp Number (for Enquiries)</label>
+                <input
+                  type="tel"
+                  name="whatsappNumber"
+                  value={formData.whatsappNumber}
+                  onChange={handleChange}
+                  placeholder="+94771234567"
+                />
+                <p className="admin-field-hint">
+                  Include country code (e.g. +94771234567). Used for all product, offer, and general WhatsApp enquiries.
                 </p>
               </div>
             </div>

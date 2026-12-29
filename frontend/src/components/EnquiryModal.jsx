@@ -3,6 +3,7 @@ import { FiX, FiUser, FiPhone, FiMail, FiPackage, FiTag, FiMessageSquare, FiSend
 import { FaWhatsapp } from 'react-icons/fa';
 import enquiryService from '../services/enquiryService';
 import { useToast } from '../context/ToastContext';
+import { useCMS } from '../context/CMSContext';
 import {
   ENQUIRY_TYPES,
   GENERAL_ENQUIRY_TYPES,
@@ -37,6 +38,7 @@ const isValidEmail = (value) => EMAIL_PATTERN.test(String(value || '').trim());
 
 const EnquiryModal = ({ isOpen, onClose, product }) => {
   const { addToast } = useToast();
+  const { cmsData } = useCMS();
   const [form, setForm] = useState(generalEmptyForm);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -259,7 +261,7 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
       // still open WhatsApp so the customer's enquiry is never blocked.
       console.error('WhatsApp enquiry save failed (continuing to WhatsApp)', err);
     } finally {
-      openCustomerEnquiryWhatsApp(payload);
+      openCustomerEnquiryWhatsApp(payload, cmsData?.whatsappNumber);
       completeSubmission();
       setIsWhatsAppSubmitting(false);
     }
@@ -267,7 +269,7 @@ const EnquiryModal = ({ isOpen, onClose, product }) => {
 
   const handleWhatsApp = () => {
     if (isGeneral || !validate({ requireEmail: false })) return;
-    openWhatsAppEnquiry(form, { isFoodCorner: false });
+    openWhatsAppEnquiry(form, { isFoodCorner: false, whatsappNumber: cmsData?.whatsappNumber });
   };
 
   const modalTitle = isGeneral ? 'Customer Enquiry' : 'Product Enquiry';

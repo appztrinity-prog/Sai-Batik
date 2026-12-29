@@ -6,6 +6,7 @@ const mapApiToForm = (data) => ({
   physicalAddress: data.physicalAddress || '',
   supermarketOpeningHours: data.supermarketOpeningHours || '',
   foodCornerOpeningHours: data.foodCornerOpeningHours || '',
+  whatsappNumber: data.whatsappNumber || '',
 });
 
 export const siteSettingsService = {
@@ -21,6 +22,7 @@ export const siteSettingsService = {
       physicalAddress: formData.address,
       supermarketOpeningHours: formData.supermarketTimings,
       foodCornerOpeningHours: formData.foodCornerTimings,
+      whatsappNumber: formData.whatsappNumber || '',
     };
 
     const data = await apiRequest(() => api.put('/settings', payload));

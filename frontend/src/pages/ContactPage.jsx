@@ -93,7 +93,10 @@ const ContactPage = () => {
   const storeName = contactData.storeName || '';
   const supermarketHours =
     cmsData?.supermarketTimings || contactData.supermarketTimings || '';
-  const socials = contactData.socials || {};
+  const socials = cmsData?.socials || {};
+  const hasSocialLinks = Boolean(
+    socials.facebook || socials.instagram || socials.whatsapp || socials.tiktok || socials.youtube
+  );
 
   const phoneHref = phone ? buildPhoneHref(phone) : '#';
   const emailHref = email ? `mailto:${email}` : '#';
@@ -346,36 +349,38 @@ const ContactPage = () => {
                 )}
               </div>
 
-              <div className="social-section">
-                <h4>Follow Us</h4>
-                <div className="social-icons">
-                  {socials.facebook && (
-                    <a href={socials.facebook} target="_blank" rel="noreferrer" className="social-icon facebook" aria-label="Facebook">
-                      <FaFacebook />
-                    </a>
-                  )}
-                  {socials.instagram && (
-                    <a href={socials.instagram} target="_blank" rel="noreferrer" className="social-icon instagram" aria-label="Instagram">
-                      <FaInstagram />
-                    </a>
-                  )}
-                  {socials.whatsapp && (
-                    <a href={socials.whatsapp} target="_blank" rel="noreferrer" className="social-icon whatsapp" aria-label="WhatsApp">
-                      <FaWhatsapp />
-                    </a>
-                  )}
-                  {socials.tiktok && (
-                    <a href={socials.tiktok} target="_blank" rel="noreferrer" className="social-icon tiktok" aria-label="TikTok">
-                      <FaTiktok />
-                    </a>
-                  )}
-                  {socials.youtube && (
-                    <a href={socials.youtube} target="_blank" rel="noreferrer" className="social-icon youtube" aria-label="YouTube">
-                      <FaYoutube />
-                    </a>
-                  )}
+              {hasSocialLinks && (
+                <div className="social-section">
+                  <h4>Follow Us</h4>
+                  <div className="social-icons">
+                    {socials.facebook && (
+                      <a href={socials.facebook} target="_blank" rel="noreferrer" className="social-icon facebook" aria-label="Facebook">
+                        <FaFacebook />
+                      </a>
+                    )}
+                    {socials.instagram && (
+                      <a href={socials.instagram} target="_blank" rel="noreferrer" className="social-icon instagram" aria-label="Instagram">
+                        <FaInstagram />
+                      </a>
+                    )}
+                    {socials.whatsapp && (
+                      <a href={socials.whatsapp} target="_blank" rel="noreferrer" className="social-icon whatsapp" aria-label="WhatsApp">
+                        <FaWhatsapp />
+                      </a>
+                    )}
+                    {socials.tiktok && (
+                      <a href={socials.tiktok} target="_blank" rel="noreferrer" className="social-icon tiktok" aria-label="TikTok">
+                        <FaTiktok />
+                      </a>
+                    )}
+                    {socials.youtube && (
+                      <a href={socials.youtube} target="_blank" rel="noreferrer" className="social-icon youtube" aria-label="YouTube">
+                        <FaYoutube />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
 

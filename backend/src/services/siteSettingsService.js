@@ -16,6 +16,7 @@ const mapDocToApi = (doc) => ({
   physicalAddress: doc.physicalAddress,
   supermarketOpeningHours: doc.supermarketOpeningHours,
   foodCornerOpeningHours: doc.foodCornerOpeningHours,
+  whatsappNumber: doc.whatsappNumber || '',
 });
 
 const normalizeIncomingBody = (body = {}) => ({
@@ -24,6 +25,7 @@ const normalizeIncomingBody = (body = {}) => ({
   physicalAddress: body.physicalAddress ?? body.address,
   supermarketOpeningHours: body.supermarketOpeningHours ?? body.supermarketTimings,
   foodCornerOpeningHours: body.foodCornerOpeningHours ?? body.foodCornerTimings,
+  whatsappNumber: body.whatsappNumber,
 });
 
 export const syncRelatedStores = async (settings) => {
@@ -33,6 +35,7 @@ export const syncRelatedStores = async (settings) => {
     physicalAddress,
     supermarketOpeningHours,
     foodCornerOpeningHours,
+    whatsappNumber,
   } = settings;
 
   let home = await HomeCMS.findOne();
@@ -64,6 +67,34 @@ export const syncRelatedStores = async (settings) => {
   footer.businessHours = footer.businessHours || {};
   footer.businessHours.supermarket = supermarketOpeningHours;
   footer.businessHours.foodCorner = foodCornerOpeningHours;
+
+  if (whatsappNumber !== undefined) {
+    const waDigits = String(whatsappNumber || '').replace(/\D/g, '');
+    const waUrl = waDigits ? `https://wa.me/${waDigits}` : '';
+    footer.socialLinks = footer.socialLinks || {};
+    footer.socialLinks.whatsapp = waUrl;
+    if (Array.isArray(footer.socialMediaLinks)) {
+      let updatedWa = false;
+      footer.socialMediaLinks = footer.socialMediaLinks.map((item) => {
+        if (String(item?.platform || '').toLowerCase() === 'whatsapp') {
+          updatedWa = true;
+          return { ...item, url: waUrl, show: Boolean(waUrl) };
+        }
+        return item;
+      });
+      if (!updatedWa && waUrl) {
+        footer.socialMediaLinks.push({
+          platform: 'whatsapp',
+          url: waUrl,
+          show: true,
+          order: footer.socialMediaLinks.length + 1,
+        });
+      }
+      footer.markModified('socialMediaLinks');
+    }
+    footer.markModified('socialLinks');
+  }
+
   footer.markModified('contact');
   footer.markModified('businessHours');
   await footer.save();
@@ -113,6 +144,9 @@ export const updateSiteSettings = async (body = {}, file, user) => {
   }
   if (incoming.foodCornerOpeningHours !== undefined) {
     settings.foodCornerOpeningHours = String(incoming.foodCornerOpeningHours).trim();
+  }
+  if (incoming.whatsappNumber !== undefined) {
+    settings.whatsappNumber = String(incoming.whatsappNumber).trim();
   }
 
   if (file) {

@@ -30,6 +30,7 @@ export const updateSettings = async (req, res, next) => {
       physicalAddress: req.body.physicalAddress ?? req.body.address,
       supermarketOpeningHours: req.body.supermarketOpeningHours ?? req.body.supermarketTimings,
       foodCornerOpeningHours: req.body.foodCornerOpeningHours ?? req.body.foodCornerTimings,
+      whatsappNumber: req.body.whatsappNumber,
     };
 
     const settings = await siteSettingsService.updateSiteSettings(payload, req.file, req.user);

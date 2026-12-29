@@ -34,14 +34,22 @@ export const CMSProvider = ({ children }) => {
     const safeHome = home || mapHomeResponse({});
     const safeFooter = footer || mapFooterApiToFrontend({});
 
+    const waDigits = String(siteSettings?.whatsappNumber || '').replace(/\D/g, '');
+    const syncedWhatsAppUrl = waDigits ? `https://wa.me/${waDigits}` : '';
+
     setCmsData({
       ...safeHome,
       ...safeFooter,
+      socials: {
+        ...(safeFooter.socials || {}),
+        ...(syncedWhatsAppUrl ? { whatsapp: syncedWhatsAppUrl } : {}),
+      },
       storeName: siteSettings?.storeName || contactSettings?.storeName || safeHome.storeName || 'Sai Batik',
       logo: siteSettings?.storeLogo || safeHome.logo || safeFooter.logo || '/logo.png',
       address: contactSettings?.address || siteSettings?.physicalAddress || safeFooter.address || '',
       contactPhone: contactSettings?.contactPhone || safeFooter.contactPhone || '',
       contactEmail: contactSettings?.contactEmail || safeFooter.contactEmail || '',
+      whatsappNumber: siteSettings?.whatsappNumber || '',
       supermarketTimings:
         siteSettings != null
           ? siteSettings.supermarketOpeningHours ?? ''

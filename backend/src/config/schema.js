@@ -483,6 +483,7 @@ CREATE TABLE IF NOT EXISTS sitesettings (
   physicalAddress TEXT NOT NULL DEFAULT '',
   supermarketOpeningHours TEXT NOT NULL DEFAULT '8:00 AM - 10:00 PM',
   foodCornerOpeningHours TEXT NOT NULL DEFAULT '11:00 AM - 11:00 PM',
+  whatsappNumber TEXT NOT NULL DEFAULT '',
   updatedBy TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL
@@ -680,6 +681,7 @@ const runSchemaMigrations = (db) => {
   ensureColumn(db, 'about_introduction', 'pillar_4', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'products', 'size', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'products', 'colors', "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(db, 'sitesettings', 'whatsappNumber', "TEXT NOT NULL DEFAULT ''");
   ensureNullableProductPrice(db);
 };
 
